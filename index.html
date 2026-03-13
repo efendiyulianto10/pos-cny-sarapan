@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>POS Konsinyasi - Serba 10 Ribu</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            bg: '#0a0a0b',
+            card: '#141416',
+            border: '#2a2a2e',
+            fg: '#fafafa',
+            muted: '#71717a',
+            accent: '#f97316',
+          },
+          fontFamily: {
+            display: ['Space Grotesk', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  
+  <style>
+    body { font-family: 'Space Grotesk', sans-serif; background: #0a0a0b; color: #fafafa; }
+    
+    /* Page Control */
+    .page { display: none; }
+    .page.active { display: block; animation: fadeIn 0.3s ease; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #141416; }
+    ::-webkit-scrollbar-thumb { background: #2a2a2e; border-radius: 3px; }
+    
+    /* Button Effects */
+    .btn-press { transition: transform 0.1s; }
+    .btn-press:active { transform: scale(0.96); }
+    
+    /* Numpad */
+    .numpad-key {
+      background: linear-gradient(145deg, #1a1a1d, #141416);
+      border: 1px solid #2a2a2e;
+      transition: all 0.15s ease;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .numpad-key:hover { background: #222225; border-color: #3a3a3e; }
+    .numpad-key:active { transform: scale(0.95); }
+  </style>
+</head>
+<body class="min-h-screen">
+
+  <div id="toast" class="fixed bottom-5 right-5 px-5 py-3 rounded-xl bg-card border border-border shadow-2xl transform translate-y-20 opacity-0 transition-all duration-300 z-50">
+    <p id="toastMsg" class="text-sm font-medium"></p>
+  </div>
+
+  <div id="loading" class="fixed inset-0 bg-black/90 z-50 hidden flex-col items-center justify-center">
+    <div class="w-10 h-10 border-4 border-accent border-t-transparent rounded-full animate-spin"></div>
+    <p class="mt-4 text-muted">Memproses...</p>
+  </div>
+
+  <div id="page-login" class="page active">
+    <div class="min-h-screen flex items-center justify-center p-4">
+      <div class="w-full max-w-sm text-center">
+        <div class="mb-8">
+          <div class="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-gradient-to-br from-accent to-orange-600 mb-4 shadow-lg shadow-accent/20">
+            <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+          </div>
+          <h1 class="text-3xl font-bold text-fg">Serba 10 Ribu</h1>
+          <p class="text-muted mt-1">Sistem POS Konsinyasi</p>
+        </div>
+
+        <div class="bg-card border border-border rounded-2xl p-6 shadow-xl">
+          <h2 class="text-lg font-semibold mb-6">Masukkan PIN</h2>
+          
+          <div class="flex justify-center gap-3 mb-8">
+            <div class="w-14 h-16 rounded-xl bg-bg border border-border flex items-center justify-center"><div id="dot-1" class="w-3 h-3 rounded-full bg-muted transition-colors"></div></div>
+            <div class="w-14 h-16 rounded-xl bg-bg border border-border flex items-center justify-center"><div id="dot-2" class="w-3 h-3 rounded-full bg-muted transition-colors"></div></div>
+            <div class="w-14 h-16 rounded-xl bg-bg border border-border flex items-center justify-center"><div id="dot-3" class="w-3 h-3 rounded-full bg-muted transition-colors"></div></div>
+            <div class="w-14 h-16 rounded-xl bg-bg border border-border flex items-center justify-center"><div id="dot-4" class="w-3 h-3 rounded-full bg-muted transition-colors"></div></div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3">
+            <button onclick="App.pinInput('1')" class="numpad-key h-14 rounded-xl text-xl font-bold">1</button>
+            <button onclick="App.pinInput('2')" class="numpad-key h-14 rounded-xl text-xl font-bold">2</button>
+            <button onclick="App.pinInput('3')" class="numpad-key h-14 rounded-xl text-xl font-bold">3</button>
+            <button onclick="App.pinInput('4')" class="numpad-key h-14 rounded-xl text-xl font-bold">4</button>
+            <button onclick="App.pinInput('5')" class="numpad-key h-14 rounded-xl text-xl font-bold">5</button>
+            <button onclick="App.pinInput('6')" class="numpad-key h-14 rounded-xl text-xl font-bold">6</button>
+            <button onclick="App.pinInput('7')" class="numpad-key h-14 rounded-xl text-xl font-bold">7</button>
+            <button onclick="App.pinInput('8')" class="numpad-key h-14 rounded-xl text-xl font-bold">8</button>
+            <button onclick="App.pinInput('9')" class="numpad-key h-14 rounded-xl text-xl font-bold">9</button>
+            <button onclick="App.pinClear()" class="numpad-key h-14 rounded-xl text-sm font-bold text-red-500">Hapus</button>
+            <button onclick="App.pinInput('0')" class="numpad-key h-14 rounded-xl text-xl font-bold">0</button>
+            <button onclick="App.login()" class="numpad-key h-14 rounded-xl text-sm font-bold text-accent">Masuk</button>
+          </div>
+        </div>
+        <p class="text-xs text-muted mt-6">PIN Kasir: 1234 | PIN Owner: 9999</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="page-cashier" class="page">
+    <header class="sticky top-0 z-40 bg-bg/80 backdrop-blur-xl border-b border-border">
+      <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-accent flex items-center justify-center text-white font-bold">10K</div>
+          <div>
+            <h1 class="font-bold text-fg">Kasir</h1>
+            <p class="text-xs text-muted" id="cashier-date"></p>
+          </div>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="App.nav('stock')" class="px-3 py-2 rounded-lg bg-card border border-border text-sm hover:bg-border transition-colors btn-press">Stok</button>
+          <button onclick="App.nav('closing')" class="px-3 py-2 rounded-lg bg-card border border-border text-sm hover:bg-border transition-colors btn-press">Closing</button>
+          <button onclick="App.logout()" class="p-2 rounded-lg bg-red-500/10 text-red-500 hover:bg-red-500/20 btn-press">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto p-4">
+      <div class="grid lg:grid-cols-5 gap-6">
+        <div class="lg:col-span-2 bg-card border border-border rounded-2xl p-5">
+          <div class="bg-bg border border-border rounded-xl p-4 mb-4 text-center">
+            <p class="text-xs text-muted font-mono mb-1">KODE PRODUK</p>
+            <p id="display-kode" class="text-4xl font-mono font-bold text-accent tracking-widest">--</p>
+          </div>
+          
+          <div class="grid grid-cols-3 gap-2 mb-4">
+            <button onclick="App.codeInput('1')" class="numpad-key h-14 rounded-xl text-xl font-bold">1</button>
+            <button onclick="App.codeInput('2')" class="numpad-key h-14 rounded-xl text-xl font-bold">2</button>
+            <button onclick="App.codeInput('3')" class="numpad-key h-14 rounded-xl text-xl font-bold">3</button>
+            <button onclick="App.codeInput('4')" class="numpad-key h-14 rounded-xl text-xl font-bold">4</button>
+            <button onclick="App.codeInput('5')" class="numpad-key h-14 rounded-xl text-xl font-bold">5</button>
+            <button onclick="App.codeInput('6')" class="numpad-key h-14 rounded-xl text-xl font-bold">6</button>
+            <button onclick="App.codeInput('7')" class="numpad-key h-14 rounded-xl text-xl font-bold">7</button>
+            <button onclick="App.codeInput('8')" class="numpad-key h-14 rounded-xl text-xl font-bold">8</button>
+            <button onclick="App.codeInput('9')" class="numpad-key h-14 rounded-xl text-xl font-bold">9</button>
+            <button onclick="App.codeClear()" class="numpad-key h-14 rounded-xl text-xs font-bold text-red-500">HPS</button>
+            <button onclick="App.codeInput('0')" class="numpad-key h-14 rounded-xl text-xl font-bold">0</button>
+            <button onclick="App.addToCart()" class="numpad-key h-14 rounded-xl text-sm font-bold bg-accent/20 text-accent border-accent/30">OK</button>
+          </div>
+
+          <div id="product-preview" class="hidden bg-accent/10 border border-accent/30 rounded-xl p-4 text-center">
+            <p class="text-sm text-accent" id="preview-penitip">-</p>
+            <h3 class="text-xl font-bold text-fg" id="preview-nama">-</h3>
+            <p class="text-2xl font-bold text-white mt-2">Rp 10.000</p>
+          </div>
+        </div>
+
+        <div class="lg:col-span-3 bg-card border border-border rounded-2xl p-5 flex flex-col">
+          <div class="flex justify-between items-center mb-3">
+            <h2 class="font-semibold">Keranjang</h2>
+            <button onclick="App.clearCart()" class="text-xs text-red-500 hover:underline">Kosongkan</button>
+          </div>
+          
+          <div id="cart-list" class="flex-1 overflow-y-auto space-y-2 min-h-[200px] max-h-[400px] mb-4">
+            <div class="text-center py-10 text-muted opacity-50">
+              <p>Keranjang kosong</p>
+            </div>
+          </div>
+
+          <div class="border-t border-border pt-4 mt-auto">
+            <div class="flex justify-between mb-2">
+              <span class="text-muted">Total Item</span>
+              <span id="cart-count" class="font-bold">0</span>
+            </div>
+            <div class="flex justify-between mb-4">
+              <span class="text-muted font-semibold">TOTAL</span>
+              <span id="cart-total" class="text-2xl font-bold text-accent">Rp 0</span>
+            </div>
+            <button onclick="App.processTransaction()" id="btn-pay" class="w-full py-4 rounded-xl bg-gradient-to-r from-accent to-orange-600 text-white font-bold text-lg disabled:opacity-50 btn-press" disabled>
+              Bayar Sekarang
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-6">
+        <h3 class="text-sm text-muted mb-3">Produk Cepat</h3>
+        <div id="quick-btns" class="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-8 gap-2">
+          </div>
+      </div>
+    </main>
+  </div>
+
+  <div id="page-stock" class="page">
+    <header class="sticky top-0 z-40 bg-bg/80 backdrop-blur-xl border-b border-border">
+      <div class="max-w-7xl mx-auto px-4 py-3 flex items-center gap-3">
+        <button onclick="App.nav('cashier')" class="p-2 rounded-lg bg-card border border-border hover:bg-border transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+        </button>
+        <h1 class="font-bold">Input Stok Masuk</h1>
+      </div>
+    </header>
+
+    <main class="max-w-2xl mx-auto p-4">
+      <div class="bg-card border border-border rounded-2xl p-6 mb-6">
+        <div class="mb-4">
+          <label class="text-sm text-muted block mb-2">Pilih Produk</label>
+          <select id="stock-select" class="w-full px-4 py-3 rounded-xl bg-bg border border-border">
+            <option value="">Loading...</option>
+          </select>
+        </div>
+        <div class="mb-4">
+          <label class="text-sm text-muted block mb-2">Jumlah</label>
+          <input type="number" id="stock-qty" value="1" min="1" class="w-full px-4 py-3 rounded-xl bg-bg border border-border text-center text-2xl font-bold font-mono">
+        </div>
+        <button onclick="App.saveStock()" class="w-full py-3 rounded-xl bg-accent text-white font-bold btn-press">Simpan Stok</button>
+      </div>
+      
+      <div class="bg-card border border-border rounded-2xl p-6">
+        <h2 class="font-semibold mb-3">Stok Terinput Hari Ini</h2>
+        <div id="stock-list" class="space-y-2 text-sm">
+          </div>
+      </div>
+    </main>
+  </div>
+
+  <div id="page-closing" class="page">
+    <header class="sticky top-0 z-40 bg-bg/80 backdrop-blur-xl border-b border-border">
+      <div class="max-w-7xl mx-auto px-4 py-3 flex items-center gap-3">
+        <button onclick="App.nav('cashier')" class="p-2 rounded-lg bg-card border border-border hover:bg-border transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+        </button>
+        <h1 class="font-bold">Closing Shift</h1>
+      </div>
+    </header>
+
+    <main class="max-w-2xl mx-auto p-4">
+      <div class="bg-card border border-border rounded-2xl p-6">
+        <div id="closing-form" class="space-y-4">
+          </div>
+        
+        <div id="closing-summary" class="hidden mt-6 pt-6 border-t border-border">
+          <div class="grid grid-cols-2 gap-4 mb-4">
+            <div class="bg-bg rounded-xl p-4 text-center">
+              <p class="text-xs text-muted">Total Terjual</p>
+              <p id="sum-terjual" class="text-2xl font-bold text-green-500">0</p>
+            </div>
+            <div class="bg-bg rounded-xl p-4 text-center">
+              <p class="text-xs text-muted">Total Sisa</p>
+              <p id="sum-sisa" class="text-2xl font-bold text-yellow-500">0</p>
+            </div>
+          </div>
+          <div class="bg-accent/10 border border-accent/30 rounded-xl p-4 text-center mb-4">
+            <p class="text-sm text-accent">Laba Lapak</p>
+            <p id="sum-laba" class="text-3xl font-bold text-accent">Rp 0</p>
+          </div>
+        </div>
+
+        <button onclick="App.submitClosing()" id="btn-closing" class="w-full mt-4 py-3 rounded-xl bg-green-600 text-white font-bold btn-press">Submit Closing</button>
+      </div>
+    </main>
+  </div>
+
+  <div id="page-owner" class="page">
+    <header class="sticky top-0 z-40 bg-bg/80 backdrop-blur-xl border-b border-border">
+      <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-accent to-orange-600 flex items-center justify-center">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+          </div>
+          <div>
+            <h1 class="font-bold text-fg">Owner Dashboard</h1>
+            <p class="text-xs text-muted">Manajemen & Laporan</p>
+          </div>
+        </div>
+        <button onclick="App.logout()" class="p-2 rounded-lg bg-red-500/10 text-red-500 hover:bg-red-500/20 btn-press">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto p-4">
+      <div class="flex gap-2 mb-6">
+        <button onclick="App.ownerTab('dashboard')" id="otab-dashboard" class="owner-tab px-4 py-2 rounded-lg text-sm font-semibold bg-accent text-white btn-press">Laporan</button>
+        <button onclick="App.ownerTab('products')" id="otab-products" class="owner-tab px-4 py-2 rounded-lg text-sm font-semibold bg-card text-muted btn-press">Produk</button>
+      </div>
+
+      <div id="owner-dashboard" class="owner-content">
+        <div class="grid md:grid-cols-3 gap-4 mb-6">
+          <div class="bg-card border border-border rounded-2xl p-5">
+            <p class="text-sm text-muted mb-1">Total Penjualan</p>
+            <p id="r-total" class="text-3xl font-bold">0 Pcs</p>
+          </div>
+          <div class="bg-card border border-border rounded-2xl p-5">
+            <p class="text-sm text-muted mb-1">Laba Lapak</p>
+            <p id="r-laba" class="text-3xl font-bold text-accent">Rp 0</p>
+          </div>
+          <div class="bg-card border border-border rounded-2xl p-5">
+            <p class="text-sm text-muted mb-1">Uang Penitip</p>
+            <p id="r-penitip" class="text-3xl font-bold text-blue-400">Rp 0</p>
+          </div>
+        </div>
+        <div class="bg-card border border-border rounded-2xl p-5 overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead>
+              <tr class="border-b border-border text-left text-muted">
+                <th class="pb-3">Tanggal</th>
+                <th class="pb-3">Penitip</th>
+                <th class="pb-3 text-right">Terjual</th>
+                <th class="pb-3 text-right">Laba</th>
+              </tr>
+            </thead>
+            <tbody id="report-table">
+              </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="owner-products" class="owner-content hidden">
+        <div class="bg-card border border-border rounded-2xl p-5 mb-6">
+          <h2 class="font-semibold mb-4">Tambah Produk Baru</h2>
+          <div class="grid md:grid-cols-3 gap-3">
+            <input type="text" id="new-prod-name" placeholder="Nama Produk" class="px-4 py-2 rounded-lg bg-bg border border-border">
+            <input type="text" id="new-prod-penitip" placeholder="Nama Penitip" class="px-4 py-2 rounded-lg bg-bg border border-border">
+            <button onclick="App.addProduct()" class="py-2 rounded-lg bg-accent text-white font-semibold btn-press">Tambah</button>
+          </div>
+        </div>
+        <div class="bg-card border border-border rounded-2xl p-5">
+          <div id="prod-list" class="space-y-2">
+            </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // ==================================================
+    // KONFIGURASI
+    // ==================================================
+    const CONFIG = {
+      API_URL: 'https://script.google.com/macros/s/AKfycbyiwJEnaEegRD76O13lN3wkHlIFcDQ43kSU5QsTqnJv3hGryaUGhL65YHn7Cl3OWBw/exec', 
+      HARGA_JUAL: 10000,
+      HPP: 9000,
+      LABA: 1000,
+      PIN_KASIR: '1234',
+      PIN_OWNER: '9999'
+    };
+
+    const State = {
+      role: null,
+      pin: '',
+      code: '',
+      cart: [],
+      products: [], 
+      todayStock: [], 
+      reports: [] 
+    };
+
+    const Utils = {
+      $(id) { return document.getElementById(id); },
+      formatNum(n) { return n.toLocaleString('id-ID'); },
+      date() { return new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); },
+      dateShort() { return new Date().toISOString().split('T')[0]; },
+      toast(msg, type = 'info') {
+        const el = Utils.$('toast');
+        const msgEl = Utils.$('toastMsg');
+        msgEl.textContent = msg;
+        el.classList.remove('translate-y-20', 'opacity-0');
+        el.classList.add('translate-y-0', 'opacity-100');
+        if(type === 'success') msgEl.className = 'text-sm font-medium text-green-500';
+        else if(type === 'error') msgEl.className = 'text-sm font-medium text-red-500';
+        else msgEl.className = 'text-sm font-medium text-accent';
+        
+        setTimeout(() => {
+          el.classList.add('translate-y-20', 'opacity-0');
+          el.classList.remove('translate-y-0', 'opacity-100');
+        }, 3000);
+      },
+      loading(show) {
+        const el = Utils.$('loading');
+        if(show) { el.classList.remove('hidden'); el.classList.add('flex'); } 
+        else { el.classList.add('hidden'); el.classList.remove('flex'); }
+      }
+    };
+
+    // --- INISIALISASI DATABASE SAAT HALAMAN DIBUKA ---
+    window.onload = async function() {
+      Utils.loading(true);
+      try {
+        const response = await fetch(CONFIG.API_URL);
+        const data = await response.json();
+        if(data.status === "success") {
+          State.products = data.products;
+          State.todayStock = data.todayStock;
+          State.reports = data.reports;
+          Utils.toast('Database Berhasil Dimuat!', 'success');
+        }
+      } catch (e) {
+        Utils.toast('Gagal memuat Database. Cek Koneksi Internet.', 'error');
+      }
+      Utils.loading(false);
+    }
+
+    const App = {
+      nav(page) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        Utils.$('page-' + page).classList.add('active');
+        if(page === 'cashier') this.renderQuickBtns();
+        if(page === 'stock') this.renderStockPage();
+        if(page === 'closing') this.renderClosingPage();
+        if(page === 'owner') this.renderOwnerPage();
+      },
+
+      logout() { State.role = null; State.pin = ''; State.cart = []; this.nav('login'); Utils.toast('Berhasil logout', 'info'); },
+
+      // --- LOGIN LOGIC ---
+      pinInput(num) { if(State.pin.length < 4) { State.pin += num; this.updatePinDots(); } },
+      pinClear() { State.pin = State.pin.slice(0, -1); this.updatePinDots(); },
+      updatePinDots() { for(let i=1; i<=4; i++) { Utils.$('dot-'+i).className = 'w-3 h-3 rounded-full transition-colors ' + (i <= State.pin.length ? 'bg-accent' : 'bg-muted'); } },
+      login() {
+        if(State.pin === CONFIG.PIN_KASIR) { State.role = 'cashier'; Utils.$('cashier-date').textContent = Utils.date(); this.nav('cashier'); Utils.toast('Login Kasir Berhasil', 'success'); } 
+        else if(State.pin === CONFIG.PIN_OWNER) { State.role = 'owner'; this.nav('owner'); Utils.toast('Login Owner Berhasil', 'success'); } 
+        else { Utils.toast('PIN Salah', 'error'); }
+        State.pin = ''; this.updatePinDots();
+      },
+
+      // --- KASIR LOGIC ---
+      codeInput(num) {
+        if(State.code.length < 2) {
+          State.code += num; Utils.$('display-kode').textContent = State.code.padStart(2, '0');
+          if(State.code.length === 2) this.previewProduct();
+        }
+      },
+      codeClear() { State.code = ''; Utils.$('display-kode').textContent = '--'; Utils.$('product-preview').classList.add('hidden'); },
+      previewProduct() {
+        const p = State.products.find(x => x.kode === State.code);
+        if(p) { Utils.$('preview-nama').textContent = p.nama; Utils.$('preview-penitip').textContent = p.penitip; Utils.$('product-preview').classList.remove('hidden'); } 
+        else { Utils.$('product-preview').classList.add('hidden'); Utils.toast('Kode tidak ditemukan', 'error'); }
+      },
+      addToCart() {
+        if(State.code.length !== 2) return;
+        const p = State.products.find(x => x.kode === State.code);
+        if(p) {
+          const exist = State.cart.find(x => x.kode === p.kode);
+          if(exist) exist.qty++; else State.cart.push({ ...p, qty: 1, harga: CONFIG.HARGA_JUAL, total: CONFIG.HARGA_JUAL });
+          this.renderCart(); Utils.toast(p.nama + ' ditambahkan', 'success'); this.codeClear();
+        }
+      },
+      addQuick(kode) {
+        const p = State.products.find(x => x.kode === kode);
+        if(p) {
+          const exist = State.cart.find(x => x.kode === p.kode);
+          if(exist) exist.qty++; else State.cart.push({ ...p, qty: 1, harga: CONFIG.HARGA_JUAL, total: CONFIG.HARGA_JUAL });
+          this.renderCart(); Utils.toast(p.nama + ' ditambahkan', 'success');
+        }
+      },
+      clearCart() { State.cart = []; this.renderCart(); },
+      renderCart() {
+        const el = Utils.$('cart-list');
+        const totalQty = State.cart.reduce((s, i) => s + i.qty, 0);
+        const totalHarga = State.cart.reduce((s, i) => { i.total = i.qty * i.harga; return s + i.total; }, 0);
+        Utils.$('cart-count').textContent = totalQty + ' item';
+        Utils.$('cart-total').textContent = 'Rp ' + Utils.formatNum(totalHarga);
+        Utils.$('btn-pay').disabled = State.cart.length === 0;
+
+        if(State.cart.length === 0) { el.innerHTML = '<div class="text-center py-10 text-muted opacity-50"><p>Keranjang kosong</p></div>'; } 
+        else {
+          el.innerHTML = State.cart.map(i => `
+            <div class="flex items-center justify-between bg-bg p-3 rounded-xl">
+              <div><p class="font-medium">${i.nama}</p><p class="text-xs text-muted">${i.penitip}</p></div>
+              <div class="flex items-center gap-3">
+                <button onclick="App.cartQty('${i.kode}', -1)" class="w-8 h-8 rounded bg-card border border-border text-sm font-bold">-</button>
+                <span class="font-bold font-mono">${i.qty}</span>
+                <button onclick="App.cartQty('${i.kode}', 1)" class="w-8 h-8 rounded bg-card border border-border text-sm font-bold">+</button>
+              </div>
+            </div>`).join('');
+        }
+      },
+      cartQty(kode, delta) {
+        const i = State.cart.find(x => x.kode === kode);
+        if(i) { i.qty += delta; if(i.qty <= 0) State.cart = State.cart.filter(x => x.kode !== kode); this.renderCart(); }
+      },
+      renderQuickBtns() {
+        Utils.$('quick-btns').innerHTML = State.products.map(p => `
+          <button onclick="App.addQuick('${p.kode}')" class="p-3 rounded-xl bg-card border border-border hover:border-accent/50 text-center transition-colors btn-press">
+            <span class="font-mono text-xs text-accent block">${p.kode}</span><span class="text-xs font-medium truncate block mt-1">${p.nama}</span>
+          </button>`).join('');
+      },
+
+      // --- API INTEGRASI: SIMPAN TRANSAKSI ---
+      async processTransaction() {
+        Utils.loading(true);
+        try {
+          await fetch(CONFIG.API_URL, { method: "POST", body: JSON.stringify({ action: "checkout", cart: State.cart }) });
+          Utils.toast('Transaksi sukses!', 'success');
+          this.clearCart();
+        } catch(e) { Utils.toast('Gagal mencatat transaksi', 'error'); }
+        Utils.loading(false);
+      },
+
+      // --- STOK LOGIC ---
+      renderStockPage() {
+        Utils.$('stock-select').innerHTML = State.products.map(p => `<option value="${p.kode}">${p.kode} - ${p.nama} (${p.penitip})</option>`).join('');
+        const list = Utils.$('stock-list');
+        if(State.todayStock.length === 0) list.innerHTML = '<p class="text-center text-muted py-4">Belum ada stok hari ini</p>';
+        else {
+          list.innerHTML = State.todayStock.map(s => {
+            const p = State.products.find(x => x.kode === s.kode);
+            return `<div class="flex justify-between items-center bg-bg p-3 rounded-lg"><span>${p?.nama || s.kode}</span><span class="font-bold text-accent">${s.masuk} Pcs</span></div>`;
+          }).join('');
+        }
+      },
+      
+      // --- API INTEGRASI: SIMPAN STOK ---
+      async saveStock() {
+        const kode = Utils.$('stock-select').value;
+        const qty = parseInt(Utils.$('stock-qty').value);
+        if(!kode || !qty) return;
+        Utils.loading(true);
+        try {
+          await fetch(CONFIG.API_URL, { method: "POST", body: JSON.stringify({ action: "saveStock", data: {kode: kode, qty: qty} }) });
+          State.todayStock.push({ kode: kode, masuk: qty });
+          Utils.toast('Stok berhasil disimpan', 'success');
+          this.renderStockPage();
+        } catch(e) { Utils.toast('Gagal simpan stok', 'error'); }
+        Utils.loading(false);
+      },
+
+      // --- CLOSING LOGIC ---
+      renderClosingPage() {
+        const el = Utils.$('closing-form');
+        if(State.todayStock.length === 0) {
+          el.innerHTML = '<p class="text-center text-muted py-8">Tidak ada data stok hari ini</p>'; Utils.$('btn-closing').disabled = true; return;
+        }
+        Utils.$('btn-closing').disabled = false;
+        el.innerHTML = State.todayStock.map(s => {
+          const p = State.products.find(x => x.kode === s.kode);
+          return `
+          <div class="bg-bg rounded-xl p-4 border border-border">
+            <div class="flex justify-between mb-2"><span class="font-bold">${p?.nama || s.kode}</span><span class="text-xs bg-accent/20 text-accent px-2 py-1 rounded">Stok: ${s.masuk}</span></div>
+            <div class="flex items-center gap-4">
+              <div class="flex-1"><label class="text-xs text-muted">Sisa</label>
+                <input type="number" id="sisa-${s.kode}" min="0" max="${s.masuk}" value="0" onchange="App.calcClosing()" class="w-full mt-1 px-3 py-2 rounded-lg bg-card border border-border text-center font-bold font-mono">
+              </div>
+              <div class="text-right"><label class="text-xs text-muted">Terjual</label><p id="laku-${s.kode}" class="text-xl font-bold text-green-500 mt-1">${s.masuk}</p></div>
+            </div>
+          </div>`;
+        }).join('');
+        this.calcClosing();
+      },
+      calcClosing() {
+        let totalTerjual = 0; let totalSisa = 0;
+        State.todayStock.forEach(s => {
+          const sisa = parseInt(Utils.$('sisa-'+s.kode)?.value || 0);
+          const laku = s.masuk - sisa; totalTerjual += laku; totalSisa += sisa;
+          if(Utils.$('laku-'+s.kode)) Utils.$('laku-'+s.kode).textContent = laku;
+        });
+        Utils.$('sum-terjual').textContent = totalTerjual + ' Pcs';
+        Utils.$('sum-sisa').textContent = totalSisa + ' Pcs';
+        Utils.$('sum-laba').textContent = 'Rp ' + Utils.formatNum(totalTerjual * CONFIG.LABA);
+        Utils.$('closing-summary').classList.remove('hidden');
+      },
+
+      // --- API INTEGRASI: CLOSING SHIFT & TELEGRAM ---
+      async submitClosing() {
+        Utils.loading(true);
+        const closingData = State.todayStock.map(s => {
+          const p = State.products.find(x => x.kode === s.kode);
+          const sisa = parseInt(Utils.$('sisa-'+s.kode).value);
+          return { kode: s.kode, nama: p.nama, penitip: p.penitip, masuk: s.masuk, sisa: sisa, laku: s.masuk - sisa };
+        });
+        
+        try {
+          await fetch(CONFIG.API_URL, { method: "POST", body: JSON.stringify({ action: "closing", data: closingData }) });
+          Utils.toast('Closing berhasil! Laporan dikirim ke Telegram.', 'success');
+          State.todayStock = []; // Kosongkan stok hari ini setelah closing
+          this.nav('cashier');
+        } catch(e) { Utils.toast('Gagal melakukan closing', 'error'); }
+        Utils.loading(false);
+      },
+
+      // --- OWNER LOGIC ---
+      ownerTab(tab) {
+        document.querySelectorAll('.owner-tab').forEach(b => { b.classList.remove('bg-accent', 'text-white'); b.classList.add('bg-card', 'text-muted'); });
+        Utils.$('otab-'+tab).classList.remove('bg-card', 'text-muted'); Utils.$('otab-'+tab).classList.add('bg-accent', 'text-white');
+        document.querySelectorAll('.owner-content').forEach(c => c.classList.add('hidden')); Utils.$('owner-'+tab).classList.remove('hidden');
+      },
+      renderOwnerPage() {
+        const total = State.reports.reduce((s, r) => s + r.terjual, 0);
+        const laba = State.reports.reduce((s, r) => s + r.laba, 0);
+        Utils.$('r-total').textContent = total + ' Pcs'; Utils.$('r-laba').textContent = 'Rp ' + Utils.formatNum(laba); Utils.$('r-penitip').textContent = 'Rp ' + Utils.formatNum(total * CONFIG.HPP);
+        
+        Utils.$('report-table').innerHTML = State.reports.map(r => `
+          <tr class="border-b border-border/30">
+            <td class="py-3">${r.tgl}</td><td>${r.penitip}</td><td class="text-right font-mono">${r.terjual}</td><td class="text-right font-mono text-accent">Rp ${Utils.formatNum(r.laba)}</td>
+          </tr>`).join('');
+
+        Utils.$('prod-list').innerHTML = State.products.map(p => `
+          <div class="flex items-center justify-between bg-bg p-3 rounded-xl">
+            <div class="flex items-center gap-3"><span class="font-mono bg-accent/20 text-accent px-2 py-1 rounded text-sm">${p.kode}</span>
+            <div><p class="font-medium">${p.nama}</p><p class="text-xs text-muted">${p.penitip}</p></div></div>
+            <button onclick="App.delProd('${p.kode}')" class="text-red-500 text-xs hover:underline">Hapus</button>
+          </div>`).join('');
+      },
+
+      // --- API INTEGRASI: TAMBAH & HAPUS PRODUK ---
+      async addProduct() {
+        const name = Utils.$('new-prod-name').value; const penitip = Utils.$('new-prod-penitip').value;
+        if(!name || !penitip) return Utils.toast('Isi semua field', 'error');
+        const newKode = (State.products.length + 1).toString().padStart(2, '0');
+        Utils.loading(true);
+        try {
+          await fetch(CONFIG.API_URL, { method: "POST", body: JSON.stringify({ action: "addProduct", data: {kode: newKode, nama: name, penitip: penitip} }) });
+          State.products.push({ kode: newKode, nama: name, penitip: penitip });
+          Utils.$('new-prod-name').value = ''; Utils.$('new-prod-penitip').value = '';
+          Utils.toast('Produk ditambahkan', 'success'); this.renderOwnerPage();
+        } catch(e) { Utils.toast('Gagal menambah produk', 'error'); }
+        Utils.loading(false);
+      },
+      async delProd(kode) {
+        if(!confirm("Yakin hapus produk ini?")) return;
+        Utils.loading(true);
+        try {
+          await fetch(CONFIG.API_URL, { method: "POST", body: JSON.stringify({ action: "deleteProduct", kode: kode }) });
+          State.products = State.products.filter(p => p.kode !== kode);
+          Utils.toast('Produk dihapus', 'success'); this.renderOwnerPage();
+        } catch(e) { Utils.toast('Gagal menghapus produk', 'error'); }
+        Utils.loading(false);
+      }
+    };
+
+    App.nav('login');
+
+    document.addEventListener('keydown', (e) => {
+      const page = document.querySelector('.page.active')?.id;
+      if(page === 'page-login') {
+        if(e.key >= '0' && e.key <= '9') App.pinInput(e.key);
+        else if(e.key === 'Backspace') App.pinClear();
+        else if(e.key === 'Enter') App.login();
+      } else if(page === 'page-cashier') {
+        if(e.key >= '0' && e.key <= '9') App.codeInput(e.key);
+        else if(e.key === 'Backspace') App.codeClear();
+        else if(e.key === 'Enter') App.addToCart();
+      }
+    });
+  </script>
+</body>
+</html>
