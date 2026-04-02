@@ -3,23 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>POS Konsinyasi - Serba 10 Ribu</title>
+  <title>SMP - Sarapan Murah Pagi</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  
   <script>
     tailwind.config = {
       theme: {
         extend: {
           colors: {
-            bg: '#0a0a0b',
-            card: '#141416',
-            border: '#2a2a2e',
-            fg: '#fafafa',
-            muted: '#71717a',
-            accent: '#f97316',
+            bg: '#0a0a0b', card: '#141416', border: '#2a2a2e',
+            fg: '#fafafa', muted: '#71717a',
+            accent: '#ef4444', brand: '#e60000', brandLight: '#f87171',
           },
           fontFamily: {
             display: ['Space Grotesk', 'sans-serif'],
@@ -29,70 +25,202 @@
       }
     }
   </script>
-  
   <style>
-    body { font-family: 'Space Grotesk', sans-serif; background: #0a0a0b; color: #fafafa; }
-    
-    /* Page Control */
+    body { font-family: 'Space Grotesk', sans-serif; background: #0a0a0b; color: #fafafa; overflow-x: hidden; }
+
     .page { display: none; }
-    .page.active { display: block; animation: fadeIn 0.3s ease; }
-    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-    
-    /* Custom Scrollbar */
-    ::-webkit-scrollbar { width: 6px; }
-    ::-webkit-scrollbar-track { background: #141416; }
-    ::-webkit-scrollbar-thumb { background: #2a2a2e; border-radius: 3px; }
-    
-    /* Button Effects */
-    .btn-press { transition: transform 0.1s; }
-    .btn-press:active { transform: scale(0.96); }
-    
-    /* Numpad */
-    .numpad-key {
-      background: linear-gradient(145deg, #1a1a1d, #141416);
-      border: 1px solid #2a2a2e;
-      transition: all 0.15s ease;
-      font-family: 'JetBrains Mono', monospace;
+    .page.active { display: block; animation: fadeUp .35s cubic-bezier(.22,1,.36,1); }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #2a2a2e; border-radius: 9px; }
+
+    .bg-orb {
+      position: fixed; border-radius: 50%; pointer-events: none;
+      filter: blur(100px); opacity: .12; z-index: 0;
     }
-    .numpad-key:hover { background: #222225; border-color: #3a3a3e; }
-    .numpad-key:active { transform: scale(0.95); }
+    .bg-orb-1 { width: 500px; height: 500px; background: #e60000; top: -150px; left: -100px; animation: orbFloat1 25s ease-in-out infinite; }
+    .bg-orb-2 { width: 400px; height: 400px; background: #dc2626; bottom: -100px; right: -80px; animation: orbFloat2 30s ease-in-out infinite; }
+    @keyframes orbFloat1 { 0%,100% { transform: translate(0,0); } 50% { transform: translate(80px,60px); } }
+    @keyframes orbFloat2 { 0%,100% { transform: translate(0,0); } 50% { transform: translate(-60px,-80px); } }
+
+    .btn-press { transition: transform .1s, box-shadow .2s; }
+    .btn-press:active { transform: scale(.95); }
+
+    .numpad-key {
+      background: linear-gradient(145deg, #111119, #0c0c14);
+      border: 1px solid #1d1d2b;
+      transition: all .12s ease;
+      font-family: 'JetBrains Mono', monospace;
+      user-select: none; -webkit-user-select: none;
+    }
+    .numpad-key:hover { background: #1a1a25; border-color: #3a3a3e; }
+    .numpad-key:active { transform: scale(.93); }
+
+    .btn-pay-grad {
+      background: linear-gradient(135deg, #b91c1c, #e60000, #ef4444);
+      background-size: 200% 200%; animation: gradShift 3s ease infinite;
+      transition: all .3s ease;
+    }
+    .btn-pay-grad:hover { box-shadow: 0 6px 24px rgba(230,0,0,.45); }
+    @keyframes gradShift { 0%,100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,.7); backdrop-filter: blur(6px);
+      z-index: 100; display: none; align-items: center; justify-content: center; padding: 1rem;
+    }
+    .modal-overlay.show { display: flex; animation: fadeIn .2s ease; }
+    .modal-overlay.show .modal-box { animation: modalPop .3s cubic-bezier(.22,1,.36,1); }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes modalPop { from { opacity: 0; transform: scale(.9) translateY(20px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+
+    .cart-item { animation: slideIn .25s ease; }
+    @keyframes slideIn { from { opacity: 0; transform: translateX(-16px); } to { opacity: 1; transform: translateX(0); } }
+
+    .struk-line { border-top: 1px dashed #555; margin: 6px 0; }
+    .toast-icon { flex-shrink: 0; }
+
+    .stock-safe { color: #22c55e; }
+    .stock-low { color: #eab308; }
+    .stock-out { color: #ef4444; }
+
+    .history-item { transition: background .15s; }
+    .history-item:hover { background: #1a1a1e; }
+
+    kbd {
+      display: inline-block; padding: 1px 5px; font-size: 10px;
+      background: #1a1a1e; border: 1px solid #2a2a2e; border-radius: 4px;
+      font-family: 'JetBrains Mono', monospace; color: #71717a; line-height: 1.4;
+    }
+
+    .shift-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 10px; border-radius: 999px; font-size: 10px; font-weight: 600;
+    }
+    .shift-active { background: rgba(34,197,94,.15); color: #22c55e; border: 1px solid rgba(34,197,94,.3); }
+    .shift-closed { background: rgba(113,113,122,.15); color: #71717a; border: 1px solid rgba(113,113,122,.3); }
+
+    .pulse-dot {
+      width: 6px; height: 6px; border-radius: 50%; background: #22c55e;
+      animation: pulseDot 1.5s ease-in-out infinite;
+    }
+    @keyframes pulseDot { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: .4; transform: scale(.7); } }
+
+    @media print {
+      body * { visibility: hidden !important; }
+      #print-zone, #print-zone * { visibility: visible !important; }
+      #print-zone { position: fixed; left: 0; top: 0; width: 100%; background: #fff; color: #000; padding: 20px; z-index: 99999; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+      .bg-orb { display: none; }
+    }
   </style>
 </head>
-<body class="min-h-screen">
+<body class="min-h-screen relative">
 
-  <div id="toast" class="fixed bottom-5 right-5 px-5 py-3 rounded-xl bg-card border border-border shadow-2xl transform translate-y-20 opacity-0 transition-all duration-300 z-50">
+  <div class="bg-orb bg-orb-1" aria-hidden="true"></div>
+  <div class="bg-orb bg-orb-2" aria-hidden="true"></div>
+
+  <div id="print-zone" class="hidden" aria-hidden="true"></div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 px-5 py-3 rounded-xl bg-card border border-border shadow-2xl transform translate-y-24 opacity-0 transition-all duration-300 z-[200] flex items-center gap-3 max-w-sm">
+    <span id="toastIcon" class="toast-icon text-lg"></span>
     <p id="toastMsg" class="text-sm font-medium"></p>
   </div>
 
-  <div id="loading" class="fixed inset-0 bg-black/90 z-50 hidden flex-col items-center justify-center">
-    <div class="w-10 h-10 border-4 border-accent border-t-transparent rounded-full animate-spin"></div>
-    <p class="mt-4 text-muted">Memproses...</p>
+  <!-- Loading -->
+  <div id="loading" class="fixed inset-0 bg-black/85 backdrop-blur-sm z-[150] items-center justify-center" style="display:none;">
+    <div class="text-center">
+      <div class="w-12 h-12 border-4 border-brand border-t-transparent rounded-full animate-spin mx-auto"></div>
+      <p id="loading-text" class="mt-4 text-muted text-sm">Memproses...</p>
+    </div>
   </div>
 
+  <!-- Modal Konfirmasi Bayar -->
+  <div id="modal-pay" class="modal-overlay" role="dialog" aria-modal="true" aria-label="Konfirmasi Pembayaran">
+    <div class="modal-box w-full max-w-md bg-card border border-border rounded-2xl overflow-hidden shadow-2xl">
+      <div class="bg-gradient-to-r from-brand/20 to-accent/10 px-6 py-4 border-b border-border">
+        <h3 class="text-lg font-bold">Konfirmasi Pembayaran</h3>
+        <p class="text-xs text-muted mt-1">Periksa kembali pesanan sebelum membayar</p>
+      </div>
+      <div id="pay-summary" class="px-6 py-4 max-h-60 overflow-y-auto space-y-2"></div>
+      <div class="px-6 py-4 border-t border-border flex items-center justify-between">
+        <div>
+          <p class="text-xs text-muted">Total Bayar</p>
+          <p id="pay-total" class="text-2xl font-bold text-brandLight">Rp 0</p>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="App.closePayModal()" class="px-5 py-3 rounded-xl bg-bg border border-border text-sm font-semibold hover:bg-border btn-press">Batal</button>
+          <button onclick="App.confirmPay()" class="px-6 py-3 rounded-xl btn-pay-grad text-white font-bold btn-press">Bayar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Struk -->
+  <div id="modal-receipt" class="modal-overlay" role="dialog" aria-modal="true" aria-label="Struk Pembayaran">
+    <div class="modal-box w-full max-w-sm bg-white text-gray-900 rounded-2xl overflow-hidden shadow-2xl font-mono text-xs">
+      <div id="receipt-content" class="p-6"></div>
+      <div class="px-6 pb-5 flex gap-2">
+        <button onclick="App.closeReceipt()" class="flex-1 py-2.5 rounded-lg bg-gray-100 text-gray-700 font-semibold hover:bg-gray-200 btn-press" style="font-family:'Space Grotesk',sans-serif;">Tutup</button>
+        <button onclick="App.printReceipt()" class="flex-1 py-2.5 rounded-lg bg-gray-900 text-white font-semibold hover:bg-gray-800 btn-press" style="font-family:'Space Grotesk',sans-serif;">Cetak Struk</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Konfirmasi Closing -->
+  <div id="modal-closing-confirm" class="modal-overlay" role="dialog" aria-modal="true" aria-label="Konfirmasi Closing">
+    <div class="modal-box w-full max-w-md bg-card border border-border rounded-2xl overflow-hidden shadow-2xl">
+      <div class="bg-gradient-to-r from-yellow-500/20 to-orange-500/10 px-6 py-4 border-b border-border">
+        <h3 class="text-lg font-bold text-yellow-400">Konfirmasi Closing Shift</h3>
+        <p class="text-xs text-muted mt-1">Tindakan ini tidak dapat dibatalkan</p>
+      </div>
+      <div id="closing-confirm-body" class="px-6 py-4 space-y-3"></div>
+      <div class="px-6 py-4 border-t border-border flex gap-2">
+        <button onclick="App.closeClosingConfirm()" class="flex-1 py-3 rounded-xl bg-bg border border-border text-sm font-semibold hover:bg-border btn-press">Batal</button>
+        <button onclick="App.doClosing()" class="flex-1 py-3 rounded-xl bg-yellow-600 text-white font-bold btn-press hover:bg-yellow-500 transition-colors">Ya, Closing Sekarang</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== PAGE: LOGIN ========== -->
   <div id="page-login" class="page active">
-    <div class="min-h-screen flex items-center justify-center p-4">
+    <div class="min-h-screen flex items-center justify-center p-4 relative z-10">
       <div class="w-full max-w-sm text-center">
         <div class="mb-8">
-          <div class="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-gradient-to-br from-accent to-orange-600 mb-4 shadow-lg shadow-accent/20">
-            <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          <div class="w-28 h-28 mx-auto mb-4 rounded-3xl bg-gradient-to-br from-brand to-red-900 flex items-center justify-center shadow-lg shadow-brand/20 relative">
+            <svg viewBox="0 0 80 80" class="w-16 h-16">
+              <text x="50%" y="55%" text-anchor="middle" dominant-baseline="central" font-family="Space Grotesk" font-weight="700" font-size="28" fill="#fff">SMP</text>
             </svg>
           </div>
-          <h1 class="text-3xl font-bold text-fg">Serba 10 Ribu</h1>
-          <p class="text-muted mt-1">Sistem POS Konsinyasi</p>
+          <h1 class="text-3xl font-bold tracking-tight">Sarapan Murah Pagi</h1>
+          <p class="text-muted mt-1 text-sm">Sistem Point of Sale</p>
         </div>
 
-        <div class="bg-card border border-border rounded-2xl p-6 shadow-xl">
-          <h2 class="text-lg font-semibold mb-6">Masukkan PIN</h2>
-          
-          <div class="flex justify-center gap-3 mb-8">
-            <div class="w-14 h-16 rounded-xl bg-bg border border-border flex items-center justify-center"><div id="dot-1" class="w-3 h-3 rounded-full bg-muted transition-colors"></div></div>
-            <div class="w-14 h-16 rounded-xl bg-bg border border-border flex items-center justify-center"><div id="dot-2" class="w-3 h-3 rounded-full bg-muted transition-colors"></div></div>
-            <div class="w-14 h-16 rounded-xl bg-bg border border-border flex items-center justify-center"><div id="dot-3" class="w-3 h-3 rounded-full bg-muted transition-colors"></div></div>
-            <div class="w-14 h-16 rounded-xl bg-bg border border-border flex items-center justify-center"><div id="dot-4" class="w-3 h-3 rounded-full bg-muted transition-colors"></div></div>
+        <!-- Indikator shift aktif -->
+        <div id="login-shift-info" class="hidden mb-4">
+          <div class="shift-badge shift-active mx-auto">
+            <div class="pulse-dot"></div>
+            <span>Shift aktif - masuk untuk melanjutkan</span>
+          </div>
+        </div>
+
+        <div class="bg-card/80 backdrop-blur-xl border border-border rounded-2xl p-6 shadow-xl relative overflow-hidden">
+          <div class="absolute inset-0 bg-gradient-to-b from-brand/5 to-transparent pointer-events-none"></div>
+          <h2 class="text-base font-semibold mb-5 relative z-10">Masukkan PIN</h2>
+
+          <div class="flex justify-center gap-3 mb-6 relative z-10">
+            <div class="w-14 h-16 rounded-xl bg-bg border border-border flex items-center justify-center transition-colors"><div id="dot-1" class="w-3.5 h-3.5 rounded-full bg-muted transition-all duration-200"></div></div>
+            <div class="w-14 h-16 rounded-xl bg-bg border border-border flex items-center justify-center transition-colors"><div id="dot-2" class="w-3.5 h-3.5 rounded-full bg-muted transition-all duration-200"></div></div>
+            <div class="w-14 h-16 rounded-xl bg-bg border border-border flex items-center justify-center transition-colors"><div id="dot-3" class="w-3.5 h-3.5 rounded-full bg-muted transition-all duration-200"></div></div>
+            <div class="w-14 h-16 rounded-xl bg-bg border border-border flex items-center justify-center transition-colors"><div id="dot-4" class="w-3.5 h-3.5 rounded-full bg-muted transition-all duration-200"></div></div>
           </div>
 
-          <div class="grid grid-cols-3 gap-3">
+          <div class="grid grid-cols-3 gap-2.5 relative z-10">
             <button onclick="App.pinInput('1')" class="numpad-key h-14 rounded-xl text-xl font-bold">1</button>
             <button onclick="App.pinInput('2')" class="numpad-key h-14 rounded-xl text-xl font-bold">2</button>
             <button onclick="App.pinInput('3')" class="numpad-key h-14 rounded-xl text-xl font-bold">3</button>
@@ -102,554 +230,1408 @@
             <button onclick="App.pinInput('7')" class="numpad-key h-14 rounded-xl text-xl font-bold">7</button>
             <button onclick="App.pinInput('8')" class="numpad-key h-14 rounded-xl text-xl font-bold">8</button>
             <button onclick="App.pinInput('9')" class="numpad-key h-14 rounded-xl text-xl font-bold">9</button>
-            <button onclick="App.pinClear()" class="numpad-key h-14 rounded-xl text-sm font-bold text-red-500">Hapus</button>
+            <button onclick="App.pinClear()" class="numpad-key h-14 rounded-xl text-sm font-bold text-red-400">Hapus</button>
             <button onclick="App.pinInput('0')" class="numpad-key h-14 rounded-xl text-xl font-bold">0</button>
-            <button onclick="App.login()" class="numpad-key h-14 rounded-xl text-sm font-bold text-accent">Masuk</button>
+            <button onclick="App.login()" class="numpad-key h-14 rounded-xl text-sm font-bold text-brandLight bg-brand/10 border-brand/20">Masuk</button>
           </div>
+          <p class="text-[10px] text-muted mt-4 relative z-10"><kbd>0-9</kbd> input &middot; <kbd>Backspace</kbd> hapus &middot; <kbd>Enter</kbd> masuk</p>
         </div>
-        <p class="text-xs text-muted mt-6">PIN Kasir: 1234 | PIN Owner: 9999</p>
       </div>
     </div>
   </div>
 
+  <!-- ========== PAGE: KASIR ========== -->
   <div id="page-cashier" class="page">
     <header class="sticky top-0 z-40 bg-bg/80 backdrop-blur-xl border-b border-border">
       <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
         <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-accent flex items-center justify-center text-white font-bold">10K</div>
+          <div class="w-9 h-9 rounded-xl bg-brand flex items-center justify-center text-white font-bold text-[10px] shadow-md shadow-brand/20">SMP</div>
           <div>
-            <h1 class="font-bold text-fg">Kasir</h1>
-            <p class="text-xs text-muted" id="cashier-date"></p>
+            <div class="flex items-center gap-2">
+              <h1 class="font-bold text-fg text-sm">Kasir</h1>
+              <span id="cashier-shift-badge" class="shift-badge shift-active">
+                <div class="pulse-dot"></div>
+                <span>Shift Aktif</span>
+              </span>
+            </div>
+            <p class="text-[10px] text-muted" id="cashier-date"></p>
           </div>
         </div>
-        <div class="flex gap-2">
-          <button onclick="App.nav('stock')" class="px-3 py-2 rounded-lg bg-card border border-border text-sm hover:bg-border transition-colors btn-press">Stok</button>
-          <button onclick="App.nav('closing')" class="px-3 py-2 rounded-lg bg-card border border-border text-sm hover:bg-border transition-colors btn-press">Closing</button>
-          <button onclick="App.logout()" class="p-2 rounded-lg bg-red-500/10 text-red-500 hover:bg-red-500/20 btn-press">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+        <div class="flex items-center gap-2">
+          <div id="header-stats" class="hidden sm:flex items-center gap-3 mr-2 text-xs">
+            <span class="text-muted"><span id="h-txn-count" class="text-fg font-bold">0</span> txn</span>
+            <span class="text-muted">|</span>
+            <span class="text-brandLight font-bold" id="h-txn-total">Rp 0</span>
+          </div>
+          <button onclick="App.toggleHistory()" class="px-3 py-2 rounded-lg bg-card border border-border text-xs hover:bg-border transition-colors btn-press" title="Riwayat Transaksi">
+            <svg class="w-4 h-4 inline-block mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            Riwayat
+          </button>
+          <button onclick="App.nav('stock')" class="px-3 py-2 rounded-lg bg-card border border-border text-xs hover:bg-border transition-colors btn-press">Stok</button>
+          <button onclick="App.nav('closing')" class="px-3 py-2 rounded-lg bg-card border border-border text-xs hover:bg-border transition-colors btn-press">Closing</button>
+          <button onclick="App.logout()" class="p-2 rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500/20 btn-press" title="Logout">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
           </button>
         </div>
       </div>
     </header>
 
-    <main class="max-w-7xl mx-auto p-4">
-      <div class="grid lg:grid-cols-5 gap-6">
-        <div class="lg:col-span-2 bg-card border border-border rounded-2xl p-5">
-          <div class="bg-bg border border-border rounded-xl p-4 mb-4 text-center">
-            <p class="text-xs text-muted font-mono mb-1">KODE PRODUK</p>
-            <p id="display-kode" class="text-4xl font-mono font-bold text-accent tracking-widest">--</p>
-          </div>
-          
-          <div class="grid grid-cols-3 gap-2 mb-4">
-            <button onclick="App.codeInput('1')" class="numpad-key h-14 rounded-xl text-xl font-bold">1</button>
-            <button onclick="App.codeInput('2')" class="numpad-key h-14 rounded-xl text-xl font-bold">2</button>
-            <button onclick="App.codeInput('3')" class="numpad-key h-14 rounded-xl text-xl font-bold">3</button>
-            <button onclick="App.codeInput('4')" class="numpad-key h-14 rounded-xl text-xl font-bold">4</button>
-            <button onclick="App.codeInput('5')" class="numpad-key h-14 rounded-xl text-xl font-bold">5</button>
-            <button onclick="App.codeInput('6')" class="numpad-key h-14 rounded-xl text-xl font-bold">6</button>
-            <button onclick="App.codeInput('7')" class="numpad-key h-14 rounded-xl text-xl font-bold">7</button>
-            <button onclick="App.codeInput('8')" class="numpad-key h-14 rounded-xl text-xl font-bold">8</button>
-            <button onclick="App.codeInput('9')" class="numpad-key h-14 rounded-xl text-xl font-bold">9</button>
-            <button onclick="App.codeClear()" class="numpad-key h-14 rounded-xl text-xs font-bold text-red-500">HPS</button>
-            <button onclick="App.codeInput('0')" class="numpad-key h-14 rounded-xl text-xl font-bold">0</button>
-            <button onclick="App.addToCart()" class="numpad-key h-14 rounded-xl text-sm font-bold bg-accent/20 text-accent border-accent/30">OK</button>
+    <main class="max-w-7xl mx-auto p-4 relative z-10">
+      <!-- Offline Banner -->
+      <div id="offline-banner" class="hidden mb-4 px-4 py-2.5 rounded-xl bg-yellow-500/10 border border-yellow-500/30 text-yellow-400 text-xs flex items-center gap-2">
+        <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636a9 9 0 010 12.728m-3.536-3.536a4 4 0 010-5.656m-7.072 9.192a9 9 0 010-12.728"/></svg>
+        <span>Mode offline — data disimpan lokal. Pastikan koneksi saat closing.</span>
+      </div>
+
+      <!-- Riwayat -->
+      <div id="history-panel" class="hidden mb-4 bg-card border border-border rounded-2xl overflow-hidden">
+        <div class="px-5 py-3 border-b border-border flex items-center justify-between">
+          <h3 class="font-semibold text-sm">Riwayat Transaksi Hari Ini</h3>
+          <button onclick="App.toggleHistory()" class="text-muted hover:text-fg text-xs">Tutup</button>
+        </div>
+        <div id="history-list" class="max-h-48 overflow-y-auto p-3 space-y-1"></div>
+      </div>
+
+      <div class="grid lg:grid-cols-5 gap-5">
+        <!-- Input Kode -->
+        <div class="lg:col-span-2 bg-card/80 backdrop-blur border border-border rounded-2xl p-5 relative overflow-hidden">
+          <div class="absolute inset-0 bg-gradient-to-b from-brand/5 to-transparent pointer-events-none"></div>
+
+          <div class="bg-bg border border-border rounded-xl p-4 mb-4 text-center relative z-10">
+            <p class="text-[10px] text-muted font-mono tracking-widest">KODE PRODUK</p>
+            <p id="display-kode" class="text-4xl font-mono font-bold text-brandLight tracking-[.2em] mt-1">--</p>
           </div>
 
-          <div id="product-preview" class="hidden bg-accent/10 border border-accent/30 rounded-xl p-4 text-center">
-            <p class="text-sm text-accent" id="preview-penitip">-</p>
-            <h3 class="text-xl font-bold text-fg" id="preview-nama">-</h3>
-            <p class="text-2xl font-bold text-white mt-2">Rp 10.000</p>
+          <div class="grid grid-cols-3 gap-2 mb-4 relative z-10">
+            <button onclick="App.codeInput('1')" class="numpad-key h-[52px] rounded-xl text-xl font-bold">1</button>
+            <button onclick="App.codeInput('2')" class="numpad-key h-[52px] rounded-xl text-xl font-bold">2</button>
+            <button onclick="App.codeInput('3')" class="numpad-key h-[52px] rounded-xl text-xl font-bold">3</button>
+            <button onclick="App.codeInput('4')" class="numpad-key h-[52px] rounded-xl text-xl font-bold">4</button>
+            <button onclick="App.codeInput('5')" class="numpad-key h-[52px] rounded-xl text-xl font-bold">5</button>
+            <button onclick="App.codeInput('6')" class="numpad-key h-[52px] rounded-xl text-xl font-bold">6</button>
+            <button onclick="App.codeInput('7')" class="numpad-key h-[52px] rounded-xl text-xl font-bold">7</button>
+            <button onclick="App.codeInput('8')" class="numpad-key h-[52px] rounded-xl text-xl font-bold">8</button>
+            <button onclick="App.codeInput('9')" class="numpad-key h-[52px] rounded-xl text-xl font-bold">9</button>
+            <button onclick="App.codeClear()" class="numpad-key h-[52px] rounded-xl text-xs font-bold text-red-400">HPS</button>
+            <button onclick="App.codeInput('0')" class="numpad-key h-[52px] rounded-xl text-xl font-bold">0</button>
+            <button onclick="App.addToCart()" class="numpad-key h-[52px] rounded-xl text-sm font-bold bg-brand/15 text-brandLight border-brand/25">OK</button>
+          </div>
+          <p class="text-[10px] text-muted text-center relative z-10 mb-3"><kbd>0-9</kbd> kode &middot; <kbd>Enter</kbd> tambah &middot; <kbd>Esc</kbd> hapus</p>
+
+          <div id="product-preview" class="hidden bg-brand/10 border border-brand/25 rounded-xl p-4 text-center relative z-10">
+            <p class="text-xs text-brandLight" id="preview-penitip">-</p>
+            <h3 class="text-lg font-bold text-fg mt-1" id="preview-nama">-</h3>
+            <p class="text-xl font-bold text-white mt-1" id="preview-harga">Rp 10.000</p>
+            <p class="text-xs text-brandLight mt-1" id="preview-stok">-</p>
           </div>
         </div>
 
-        <div class="lg:col-span-3 bg-card border border-border rounded-2xl p-5 flex flex-col">
+        <!-- Keranjang -->
+        <div class="lg:col-span-3 bg-card/80 backdrop-blur border border-border rounded-2xl p-5 flex flex-col">
           <div class="flex justify-between items-center mb-3">
-            <h2 class="font-semibold">Keranjang</h2>
-            <button onclick="App.clearCart()" class="text-xs text-red-500 hover:underline">Kosongkan</button>
+            <h2 class="font-semibold text-fg text-sm">Keranjang Belanja</h2>
+            <div class="flex gap-2">
+              <button onclick="App.undoLastCart()" id="btn-undo" class="text-xs text-yellow-500 hover:underline hidden">Batalkan Terakhir</button>
+              <button onclick="App.clearCart()" id="btn-clear" class="text-xs text-red-400 hover:underline hidden">Kosongkan</button>
+            </div>
           </div>
-          
-          <div id="cart-list" class="flex-1 overflow-y-auto space-y-2 min-h-[200px] max-h-[400px] mb-4">
-            <div class="text-center py-10 text-muted opacity-50">
-              <p>Keranjang kosong</p>
+
+          <div id="cart-list" class="flex-1 overflow-y-auto space-y-2 min-h-[180px] max-h-[380px] mb-4 pr-1">
+            <div class="text-center py-12 text-muted/40">
+              <svg class="w-12 h-12 mx-auto mb-2 opacity-30" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 100 4 2 2 0 000-4z"/></svg>
+              <p class="text-sm">Keranjang kosong</p>
+              <p class="text-xs mt-1">Input kode produk atau tap tombol cepat</p>
             </div>
           </div>
 
           <div class="border-t border-border pt-4 mt-auto">
-            <div class="flex justify-between mb-2">
-              <span class="text-muted">Total Item</span>
-              <span id="cart-count" class="font-bold">0</span>
+            <div class="flex justify-between mb-1.5">
+              <span class="text-muted text-sm">Total Item</span>
+              <span id="cart-count" class="font-bold text-sm">0 item</span>
             </div>
             <div class="flex justify-between mb-4">
               <span class="text-muted font-semibold">TOTAL</span>
-              <span id="cart-total" class="text-2xl font-bold text-accent">Rp 0</span>
+              <span id="cart-total" class="text-2xl font-bold text-brandLight font-mono">Rp 0</span>
             </div>
-            <button onclick="App.processTransaction()" id="btn-pay" class="w-full py-4 rounded-xl bg-gradient-to-r from-accent to-orange-600 text-white font-bold text-lg disabled:opacity-50 btn-press" disabled>
+            <button onclick="App.openPayModal()" id="btn-pay" class="w-full py-4 rounded-xl btn-pay-grad text-white font-bold text-lg disabled:opacity-30 disabled:cursor-not-allowed btn-press" disabled>
               Bayar Sekarang
             </button>
           </div>
         </div>
       </div>
 
-      <div class="mt-6">
-        <h3 class="text-sm text-muted mb-3">Produk Cepat</h3>
-        <div id="quick-btns" class="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-8 gap-2">
-          </div>
+      <!-- Produk Cepat -->
+      <div class="mt-5">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-semibold text-fg">Produk Cepat</h3>
+          <span class="text-[10px] text-muted" id="stock-legend"><span class="stock-safe">&#9679;</span> Tersedia &middot; <span class="stock-low">&#9679;</span> Menipis &middot; <span class="stock-out">&#9679;</span> Habis</span>
+        </div>
+        <div id="quick-btns" class="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-7 lg:grid-cols-9 gap-2"></div>
       </div>
     </main>
   </div>
 
+  <!-- ========== PAGE: STOK ========== -->
   <div id="page-stock" class="page">
     <header class="sticky top-0 z-40 bg-bg/80 backdrop-blur-xl border-b border-border">
       <div class="max-w-7xl mx-auto px-4 py-3 flex items-center gap-3">
-        <button onclick="App.nav('cashier')" class="p-2 rounded-lg bg-card border border-border hover:bg-border transition-colors">
+        <button onclick="App.nav('cashier')" class="p-2 rounded-lg bg-card border border-border hover:bg-border transition-colors btn-press">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
         </button>
-        <h1 class="font-bold">Input Stok Masuk</h1>
+        <h1 class="font-bold text-fg">Input Stok Masuk</h1>
+        <span class="shift-badge shift-active ml-auto"><div class="pulse-dot"></div><span>Shift Aktif</span></span>
       </div>
     </header>
-
-    <main class="max-w-2xl mx-auto p-4">
-      <div class="bg-card border border-border rounded-2xl p-6 mb-6">
+    <main class="max-w-2xl mx-auto p-4 relative z-10">
+      <div class="bg-card/80 backdrop-blur border border-border rounded-2xl p-6 mb-5">
         <div class="mb-4">
           <label class="text-sm text-muted block mb-2">Pilih Produk</label>
-          <select id="stock-select" class="w-full px-4 py-3 rounded-xl bg-bg border border-border">
+          <select id="stock-select" class="w-full px-4 py-3 rounded-xl bg-bg border border-border text-fg focus:outline-none focus:border-brand/50">
             <option value="">Loading...</option>
           </select>
         </div>
-        <div class="mb-4">
-          <label class="text-sm text-muted block mb-2">Jumlah</label>
-          <input type="number" id="stock-qty" value="1" min="1" class="w-full px-4 py-3 rounded-xl bg-bg border border-border text-center text-2xl font-bold font-mono">
+        <div class="mb-5">
+          <label class="text-sm text-muted block mb-2">Jumlah Masuk</label>
+          <input type="number" id="stock-qty" value="1" min="1" class="w-full px-4 py-3 rounded-xl bg-bg border border-border text-center text-3xl font-bold font-mono text-fg focus:outline-none focus:border-brand/50">
         </div>
-        <button onclick="App.saveStock()" class="w-full py-3 rounded-xl bg-accent text-white font-bold btn-press">Simpan Stok</button>
+        <button onclick="App.saveStock()" class="w-full py-3.5 rounded-xl bg-brand text-white font-bold btn-press hover:shadow-lg hover:shadow-brand/20 transition-shadow">Simpan Stok</button>
       </div>
-      
-      <div class="bg-card border border-border rounded-2xl p-6">
-        <h2 class="font-semibold mb-3">Stok Terinput Hari Ini</h2>
-        <div id="stock-list" class="space-y-2 text-sm">
-          </div>
+      <div class="bg-card/80 backdrop-blur border border-border rounded-2xl p-6">
+        <h2 class="font-semibold mb-3 text-fg text-sm">Stok Terinput Hari Ini</h2>
+        <div id="stock-list" class="space-y-2 text-sm"></div>
       </div>
     </main>
   </div>
 
+  <!-- ========== PAGE: CLOSING ========== -->
   <div id="page-closing" class="page">
     <header class="sticky top-0 z-40 bg-bg/80 backdrop-blur-xl border-b border-border">
       <div class="max-w-7xl mx-auto px-4 py-3 flex items-center gap-3">
-        <button onclick="App.nav('cashier')" class="p-2 rounded-lg bg-card border border-border hover:bg-border transition-colors">
+        <button onclick="App.nav('cashier')" class="p-2 rounded-lg bg-card border border-border hover:bg-border transition-colors btn-press">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
         </button>
-        <h1 class="font-bold">Closing Shift</h1>
+        <h1 class="font-bold text-fg">Closing Shift</h1>
+        <span class="shift-badge shift-active ml-auto"><div class="pulse-dot"></div><span>Shift Aktif</span></span>
       </div>
     </header>
+    <main class="max-w-2xl mx-auto p-4 relative z-10">
+      <div class="bg-card/80 backdrop-blur border border-border rounded-2xl p-6 relative overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-b from-brand/5 to-transparent pointer-events-none"></div>
 
-    <main class="max-w-2xl mx-auto p-4">
-      <div class="bg-card border border-border rounded-2xl p-6">
-        <div id="closing-form" class="space-y-4">
-          </div>
-        
-        <div id="closing-summary" class="hidden mt-6 pt-6 border-t border-border">
-          <div class="grid grid-cols-2 gap-4 mb-4">
-            <div class="bg-bg rounded-xl p-4 text-center">
-              <p class="text-xs text-muted">Total Terjual</p>
-              <p id="sum-terjual" class="text-2xl font-bold text-green-500">0</p>
+        <div id="closing-form" class="space-y-4 relative z-10"></div>
+
+        <div id="closing-penitip" class="hidden mt-6 relative z-10">
+          <h3 class="text-sm font-semibold mb-3 text-fg flex items-center gap-2">
+            <svg class="w-4 h-4 text-brandLight" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            Rincian Per Penitip
+          </h3>
+          <div id="penitip-breakdown" class="space-y-2"></div>
+        </div>
+
+        <div id="closing-summary" class="hidden mt-6 pt-5 border-t border-border relative z-10">
+          <div class="grid grid-cols-3 gap-3 mb-4">
+            <div class="bg-bg rounded-xl p-3 text-center border border-border">
+              <p class="text-[10px] text-muted">Total Terjual</p>
+              <p id="sum-terjual" class="text-xl font-bold text-green-400 mt-1">0</p>
             </div>
-            <div class="bg-bg rounded-xl p-4 text-center">
-              <p class="text-xs text-muted">Total Sisa</p>
-              <p id="sum-sisa" class="text-2xl font-bold text-yellow-500">0</p>
+            <div class="bg-bg rounded-xl p-3 text-center border border-border">
+              <p class="text-[10px] text-muted">Total Sisa</p>
+              <p id="sum-sisa" class="text-xl font-bold text-yellow-400 mt-1">0</p>
+            </div>
+            <div class="bg-bg rounded-xl p-3 text-center border border-border">
+              <p class="text-[10px] text-muted">Uang Penitip</p>
+              <p id="sum-penitip" class="text-xl font-bold text-fg mt-1">Rp 0</p>
             </div>
           </div>
-          <div class="bg-accent/10 border border-accent/30 rounded-xl p-4 text-center mb-4">
-            <p class="text-sm text-accent">Laba Lapak</p>
-            <p id="sum-laba" class="text-3xl font-bold text-accent">Rp 0</p>
+          <div class="bg-brand/10 border border-brand/25 rounded-xl p-4 text-center">
+            <p class="text-xs text-brandLight">Laba Lapak</p>
+            <p id="sum-laba" class="text-3xl font-bold text-white mt-1">Rp 0</p>
           </div>
         </div>
 
-        <button onclick="App.submitClosing()" id="btn-closing" class="w-full mt-4 py-3 rounded-xl bg-green-600 text-white font-bold btn-press">Submit Closing</button>
+        <button onclick="App.submitClosing()" id="btn-closing" class="w-full mt-5 py-3.5 rounded-xl bg-brand text-white font-bold btn-press hover:shadow-lg hover:shadow-brand/20 transition-shadow relative z-10 disabled:opacity-30 disabled:cursor-not-allowed" disabled>
+          Submit Closing
+        </button>
       </div>
     </main>
   </div>
 
+  <!-- ========== PAGE: OWNER ========== -->
   <div id="page-owner" class="page">
     <header class="sticky top-0 z-40 bg-bg/80 backdrop-blur-xl border-b border-border">
       <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
         <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-accent to-orange-600 flex items-center justify-center">
-            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand to-red-900 flex items-center justify-center shadow-md shadow-brand/20">
+            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
           </div>
           <div>
-            <h1 class="font-bold text-fg">Owner Dashboard</h1>
-            <p class="text-xs text-muted">Manajemen & Laporan</p>
+            <h1 class="font-bold text-fg text-sm">Owner Dashboard</h1>
+            <p class="text-[10px] text-muted">Manajemen & Laporan</p>
           </div>
         </div>
-        <button onclick="App.logout()" class="p-2 rounded-lg bg-red-500/10 text-red-500 hover:bg-red-500/20 btn-press">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+        <button onclick="App.logout()" class="p-2 rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500/20 btn-press" title="Logout">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
         </button>
       </div>
     </header>
 
-    <main class="max-w-5xl mx-auto p-4">
-      <div class="flex gap-2 mb-6">
-        <button onclick="App.ownerTab('dashboard')" id="otab-dashboard" class="owner-tab px-4 py-2 rounded-lg text-sm font-semibold bg-accent text-white btn-press">Laporan</button>
-        <button onclick="App.ownerTab('products')" id="otab-products" class="owner-tab px-4 py-2 rounded-lg text-sm font-semibold bg-card text-muted btn-press">Produk</button>
+    <main class="max-w-5xl mx-auto p-4 relative z-10">
+      <div class="flex gap-1 mb-5 bg-card border border-border p-1 rounded-xl w-fit">
+        <button onclick="App.ownerTab('dashboard')" id="otab-dashboard" class="owner-tab px-5 py-2 rounded-lg text-xs font-semibold btn-press transition-colors bg-brand text-white">Laporan</button>
+        <button onclick="App.ownerTab('products')" id="otab-products" class="owner-tab px-5 py-2 rounded-lg text-xs font-semibold btn-press transition-colors text-muted hover:text-fg">Produk</button>
       </div>
 
       <div id="owner-dashboard" class="owner-content">
-        <div class="grid md:grid-cols-3 gap-4 mb-6">
-          <div class="bg-card border border-border rounded-2xl p-5">
-            <p class="text-sm text-muted mb-1">Total Penjualan</p>
-            <p id="r-total" class="text-3xl font-bold">0 Pcs</p>
+        <div class="grid md:grid-cols-4 gap-3 mb-5">
+          <div class="bg-card border border-border rounded-2xl p-4 border-l-4 border-l-green-500">
+            <p class="text-[10px] text-muted mb-1">Total Penjualan</p>
+            <p id="r-total" class="text-2xl font-bold">0 Pcs</p>
           </div>
-          <div class="bg-card border border-border rounded-2xl p-5">
-            <p class="text-sm text-muted mb-1">Laba Lapak</p>
-            <p id="r-laba" class="text-3xl font-bold text-accent">Rp 0</p>
+          <div class="bg-card border border-border rounded-2xl p-4 border-l-4 border-l-brand">
+            <p class="text-[10px] text-muted mb-1">Laba Lapak</p>
+            <p id="r-laba" class="text-2xl font-bold text-brandLight">Rp 0</p>
           </div>
-          <div class="bg-card border border-border rounded-2xl p-5">
-            <p class="text-sm text-muted mb-1">Uang Penitip</p>
-            <p id="r-penitip" class="text-3xl font-bold text-blue-400">Rp 0</p>
+          <div class="bg-card border border-border rounded-2xl p-4 border-l-4 border-l-blue-500">
+            <p class="text-[10px] text-muted mb-1">Uang Penitip</p>
+            <p id="r-penitip" class="text-2xl font-bold text-blue-400">Rp 0</p>
+          </div>
+          <div class="bg-card border border-border rounded-2xl p-4 border-l-4 border-l-fg">
+            <p class="text-[10px] text-muted mb-1">Omzet Total</p>
+            <p id="r-omzet" class="text-2xl font-bold">Rp 0</p>
           </div>
         </div>
         <div class="bg-card border border-border rounded-2xl p-5 overflow-x-auto">
           <table class="w-full text-sm">
             <thead>
-              <tr class="border-b border-border text-left text-muted">
-                <th class="pb-3">Tanggal</th>
-                <th class="pb-3">Penitip</th>
-                <th class="pb-3 text-right">Terjual</th>
-                <th class="pb-3 text-right">Laba</th>
+              <tr class="border-b border-border text-left text-muted text-xs">
+                <th class="pb-3 pr-4">Tanggal</th>
+                <th class="pb-3 pr-4">Penitip</th>
+                <th class="pb-3 pr-4 text-right">Terjual</th>
+                <th class="pb-3 pr-4 text-right">Laba</th>
+                <th class="pb-3 text-right">Uang Penitip</th>
               </tr>
             </thead>
-            <tbody id="report-table">
-              </tbody>
+            <tbody id="report-table"></tbody>
           </table>
+          <div id="report-empty" class="text-center py-8 text-muted/40 text-sm hidden">Belum ada data laporan</div>
         </div>
       </div>
 
       <div id="owner-products" class="owner-content hidden">
-        <div class="bg-card border border-border rounded-2xl p-5 mb-6">
-          <h2 class="font-semibold mb-4">Tambah Produk Baru</h2>
-          <div class="grid md:grid-cols-3 gap-3">
-            <input type="text" id="new-prod-name" placeholder="Nama Produk" class="px-4 py-2 rounded-lg bg-bg border border-border">
-            <input type="text" id="new-prod-penitip" placeholder="Nama Penitip" class="px-4 py-2 rounded-lg bg-bg border border-border">
-            <button onclick="App.addProduct()" class="py-2 rounded-lg bg-accent text-white font-semibold btn-press">Tambah</button>
+        <div class="bg-card border border-border rounded-2xl p-5 mb-5">
+          <h2 class="font-semibold mb-4 text-sm">Tambah Produk Baru</h2>
+          <div class="grid md:grid-cols-4 gap-3">
+            <input type="text" id="new-prod-name" placeholder="Nama Produk" class="px-4 py-2.5 rounded-xl bg-bg border border-border text-fg text-sm focus:outline-none focus:border-brand/50">
+            <input type="text" id="new-prod-penitip" placeholder="Nama Penitip" class="px-4 py-2.5 rounded-xl bg-bg border border-border text-fg text-sm focus:outline-none focus:border-brand/50">
+            <input type="number" id="new-prod-harga" placeholder="Harga Jual" value="10000" class="px-4 py-2.5 rounded-xl bg-bg border border-border text-fg text-sm focus:outline-none focus:border-brand/50">
+            <button onclick="App.addProduct()" class="py-2.5 rounded-xl bg-brand text-white font-semibold btn-press hover:shadow-lg hover:shadow-brand/20 transition-shadow text-sm">Tambah</button>
           </div>
         </div>
         <div class="bg-card border border-border rounded-2xl p-5">
-          <div id="prod-list" class="space-y-2">
-            </div>
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="font-semibold text-sm">Daftar Produk</h2>
+            <input type="text" id="search-prod" oninput="App.renderOwnerPage()" placeholder="Cari produk..." class="px-3 py-1.5 rounded-lg bg-bg border border-border text-xs text-fg w-48 focus:outline-none focus:border-brand/50">
+          </div>
+          <div id="prod-list" class="space-y-2"></div>
         </div>
       </div>
     </main>
   </div>
 
   <script>
-    // ==================================================
+    // ================================================================
     // KONFIGURASI
-    // ==================================================
+    // ================================================================
     const CONFIG = {
-      API_URL: 'https://script.google.com/macros/s/AKfycbyiwJEnaEegRD76O13lN3wkHlIFcDQ43kSU5QsTqnJv3hGryaUGhL65YHn7Cl3OWBw/exec', 
+      API_URL: 'https://script.google.com/macros/s/AKfycbx2_ub9Rvt-IrZ9VAMII6Q7IHYGf3_-HZ_skMd2b_RKs1i0nwfH331ddLJKhXG6xrKe/exec',
       HARGA_JUAL: 10000,
       HPP: 9000,
-      LABA: 1000,
-      PIN_KASIR: '1234',
-      PIN_OWNER: '9999'
+      LABA: 1000
     };
 
+    // ================================================================
+    // KEY localStorage UNTUK SHIFT
+    // smp_role           - role user (cashier/owner)
+    // smp_session_active - '1' jika shift sedang berjalan
+    // smp_closed_date    - tanggal closing terakhir
+    // smp_last_page      - halaman terakhir sebelum refresh
+    // smp_today_stock    - array stok masuk hari ini [{kode, masuk}]
+    // smp_terjual        - objek barang terjual {kode: jumlah}
+    // smp_history        - array riwayat transaksi
+    // smp_cart           - array keranjang belanja
+    // smp_closing_inputs - objek input sisa fisik di closing {kode: nilai}
+    // smp_products_cache - cache daftar produk untuk offline
+    // ================================================================
+
+    // ================================================================
+    // STATE
+    // ================================================================
     const State = {
       role: null,
       pin: '',
       code: '',
       cart: [],
-      products: [], 
-      todayStock: [], 
-      reports: [] 
+      products: [],
+      todayStock: [],
+      reports: [],
+      lastReceipt: null,
+      historyOpen: false,
+      isOffline: false
     };
 
-    const Utils = {
+    // ================================================================
+    // SOUND ENGINE
+    // ================================================================
+    const Sound = {
+      _ctx: null,
+      _getCtx() {
+        if (!this._ctx) this._ctx = new (window.AudioContext || window.webkitAudioContext)();
+        return this._ctx;
+      },
+      _tone(freq, dur, type = 'sine', vol = 0.08) {
+        try {
+          const ctx = this._getCtx();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.type = type; osc.frequency.value = freq;
+          gain.gain.setValueAtTime(vol, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+          osc.start(); osc.stop(ctx.currentTime + dur);
+        } catch(e) {}
+      },
+      click() { this._tone(700, 0.04, 'square', 0.05); },
+      success() { this._tone(523, 0.1); setTimeout(() => this._tone(659, 0.1), 100); setTimeout(() => this._tone(784, 0.15), 200); },
+      error() { this._tone(180, 0.25, 'sawtooth', 0.06); },
+      pay() { this._tone(880, 0.08); setTimeout(() => this._tone(1047, 0.08), 70); setTimeout(() => this._tone(1319, 0.18), 140); },
+      remove() { this._tone(400, 0.06, 'triangle', 0.04); }
+    };
+
+    // ================================================================
+    // UTILITAS
+    // ================================================================
+    const U = {
       $(id) { return document.getElementById(id); },
-      formatNum(n) { return n.toLocaleString('id-ID'); },
-      date() { return new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); },
+      fmt(n) { return (n || 0).toLocaleString('id-ID'); },
+      fmtRp(n) { return 'Rp ' + this.fmt(n); },
+      dateFull() { return new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); },
       dateShort() { return new Date().toISOString().split('T')[0]; },
+      timeNow() { return new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' }); },
+
       toast(msg, type = 'info') {
-        const el = Utils.$('toast');
-        const msgEl = Utils.$('toastMsg');
+        const el = this.$('toast'), msgEl = this.$('toastMsg'), iconEl = this.$('toastIcon');
+        const icons = { success: '&#10003;', error: '&#10007;', info: '&#9679;', warn: '&#9888;' };
+        const colors = { success: 'text-green-400', error: 'text-red-400', info: 'text-brandLight', warn: 'text-yellow-400' };
+        iconEl.innerHTML = icons[type] || icons.info;
+        iconEl.className = 'toast-icon text-lg ' + (colors[type] || colors.info);
         msgEl.textContent = msg;
-        el.classList.remove('translate-y-20', 'opacity-0');
+        el.classList.remove('translate-y-24', 'opacity-0');
         el.classList.add('translate-y-0', 'opacity-100');
-        if(type === 'success') msgEl.className = 'text-sm font-medium text-green-500';
-        else if(type === 'error') msgEl.className = 'text-sm font-medium text-red-500';
-        else msgEl.className = 'text-sm font-medium text-accent';
-        
-        setTimeout(() => {
-          el.classList.add('translate-y-20', 'opacity-0');
+        clearTimeout(this._toastTimer);
+        this._toastTimer = setTimeout(() => {
+          el.classList.add('translate-y-24', 'opacity-0');
           el.classList.remove('translate-y-0', 'opacity-100');
         }, 3000);
       },
-      loading(show) {
-        const el = Utils.$('loading');
-        if(show) { el.classList.remove('hidden'); el.classList.add('flex'); } 
-        else { el.classList.add('hidden'); el.classList.remove('flex'); }
+      _toastTimer: null,
+
+      loading(show, text) {
+        const el = this.$('loading');
+        if (text) this.$('loading-text').textContent = text;
+        else this.$('loading-text').textContent = 'Memproses...';
+        el.style.display = show ? 'flex' : 'none';
+      },
+
+      // Baca barang terjual dari localStorage hari ini
+      getTerjual(kode) {
+        const mem = JSON.parse(localStorage.getItem('smp_terjual') || '{}');
+        return mem[kode] || 0;
+      },
+
+      // Hitung sisa stok = stok masuk - barang terjual (dari pembayaran berhasil)
+      getStok(kode) {
+        const masuk = State.todayStock.filter(s => s.kode === kode).reduce((sum, s) => sum + s.masuk, 0);
+        return Math.max(0, masuk - this.getTerjual(kode));
+      },
+
+      stockClass(sisa) {
+        if (sisa <= 0) return 'stock-out';
+        if (sisa <= 5) return 'stock-low';
+        return 'stock-safe';
+      },
+
+      // Cek apakah shift sudah di-close hari ini
+      isClosedToday() {
+        return localStorage.getItem('smp_closed_date') === this.dateShort();
+      },
+
+      // Cek apakah ada session shift aktif
+      isShiftActive() {
+        return localStorage.getItem('smp_session_active') === '1' && !this.isClosedToday();
+      },
+
+      // Simpan state shift ke localStorage
+      saveShift() {
+        localStorage.setItem('smp_today_stock', JSON.stringify(State.todayStock));
+        localStorage.setItem('smp_cart', JSON.stringify(State.cart));
       }
     };
 
-    // --- INISIALISASI DATABASE SAAT HALAMAN DIBUKA ---
+    // ================================================================
+    // INISIALISASI - LOGIKA INTI RESTORE SESSION
+    // ================================================================
     window.onload = async function() {
-      Utils.loading(true);
-      try {
-        const response = await fetch(CONFIG.API_URL);
-        const data = await response.json();
-        if(data.status === "success") {
-          State.products = data.products;
-          State.todayStock = data.todayStock;
-          State.reports = data.reports;
-          Utils.toast('Database Berhasil Dimuat!', 'success');
-        }
-      } catch (e) {
-        Utils.toast('Gagal memuat Database. Cek Koneksi Internet.', 'error');
-      }
-      Utils.loading(false);
-    }
+      U.loading(true, 'Memuat data...');
 
+      const today = U.dateShort();
+      let apiOk = false;
+
+      // === STEP 1: Cek apakah shift sudah di-close hari ini ===
+      if (U.isClosedToday()) {
+        // Shift sudah selesai, bersihkan semua data shift
+        localStorage.removeItem('smp_session_active');
+        localStorage.removeItem('smp_today_stock');
+        localStorage.removeItem('smp_terjual');
+        localStorage.removeItem('smp_history');
+        localStorage.removeItem('smp_cart');
+        localStorage.removeItem('smp_closing_inputs');
+        localStorage.removeItem('smp_last_page');
+        State.role = null;
+        localStorage.removeItem('smp_role');
+        U.loading(false);
+        App.nav('login');
+        return;
+      }
+
+      // === STEP 2: Muat data dari API (jika online) ===
+      try {
+        const res = await fetch(CONFIG.API_URL + '?t=' + Date.now());
+        const data = await res.json();
+        if (data.status === 'success') {
+          apiOk = true;
+          State.products = data.products || [];
+          State.reports = data.reports || [];
+
+          // Cache produk untuk offline
+          if (State.products.length > 0) {
+            localStorage.setItem('smp_products_cache', JSON.stringify(State.products));
+          }
+
+          // === STEP 3: Merge stok - localStorage adalah sumber kebenaran utama ===
+          const localStock = JSON.parse(localStorage.getItem('smp_today_stock') || '[]');
+          const apiStock = data.todayStock || [];
+
+          if (localStock.length > 0) {
+            // Sudah ada data lokal (pernah input stok sebelum refresh)
+            // Merge dengan API: ambil MAX untuk setiap kode (menangkap penambahan dari sumber lain)
+            apiStock.forEach(apiItem => {
+              const localItem = localStock.find(s => s.kode === apiItem.kode);
+              if (!localItem) {
+                localStock.push({ kode: apiItem.kode, masuk: apiItem.masuk });
+              } else {
+                localItem.masuk = Math.max(localItem.masuk, apiItem.masuk);
+              }
+            });
+            State.todayStock = localStock;
+          } else if (apiStock.length > 0) {
+            // Pertama kali hari ini, pakai data dari API
+            State.todayStock = apiStock;
+          }
+
+          // Simpan hasil merge ke localStorage
+          localStorage.setItem('smp_today_stock', JSON.stringify(State.todayStock));
+        }
+      } catch(e) {
+        // === STEP 2b: OFFLINE - gunakan data lokal ===
+        State.isOffline = true;
+        State.products = JSON.parse(localStorage.getItem('smp_products_cache') || '[]');
+        State.todayStock = JSON.parse(localStorage.getItem('smp_today_stock') || '[]');
+        console.warn('SMP: Mode offline, menggunakan data lokal');
+      }
+
+      // === STEP 4: Muat state shift dari localStorage ===
+      State.cart = JSON.parse(localStorage.getItem('smp_cart') || '[]');
+      State.role = localStorage.getItem('smp_role') || null;
+
+      // === STEP 5: Validasi keranjang terhadap stok saat ini ===
+      State.cart = State.cart.filter(item => {
+        const stok = U.getStok(item.kode);
+        if (item.qty > stok) {
+          item.qty = Math.max(0, stok);
+          return item.qty > 0;
+        }
+        return true;
+      });
+      localStorage.setItem('smp_cart', JSON.stringify(State.cart));
+
+      U.loading(false);
+
+      // === STEP 6: Navigasi berdasarkan state ===
+      if (U.isShiftActive() && State.role === 'cashier') {
+        // Shift aktif + role kasir → kembalikan ke tampilan terakhir
+        U.$('cashier-date').textContent = U.dateFull();
+        const lastPage = localStorage.getItem('smp_last_page') || 'cashier';
+        App.nav(lastPage);
+        App.renderCart();
+        if (State.isOffline) {
+          U.toast('Mode offline — data tersimpan lokal', 'warn');
+        }
+      } else if (State.role === 'owner') {
+        App.nav('owner');
+      } else {
+        // Tidak ada session aktif
+        // Tapi cek apakah ada data shift tersisa (logout tanpa closing)
+        const hasShiftData = JSON.parse(localStorage.getItem('smp_today_stock') || '[]').length > 0;
+        if (hasShiftData && !U.isClosedToday()) {
+          U.$('login-shift-info').classList.remove('hidden');
+        } else {
+          U.$('login-shift-info').classList.add('hidden');
+        }
+        App.nav('login');
+      }
+    };
+
+    // ================================================================
+    // APLIKASI UTAMA
+    // ================================================================
     const App = {
+      // --- NAVIGASI ---
       nav(page) {
         document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-        Utils.$('page-' + page).classList.add('active');
-        if(page === 'cashier') this.renderQuickBtns();
-        if(page === 'stock') this.renderStockPage();
-        if(page === 'closing') this.renderClosingPage();
-        if(page === 'owner') this.renderOwnerPage();
+        U.$('page-' + page).classList.add('active');
+
+        // Simpan halaman terakhir (kecuali login)
+        if (page !== 'login') {
+          localStorage.setItem('smp_last_page', page);
+        }
+
+        if (page === 'cashier') { App.renderQuickBtns(); App.updateHeaderStats(); }
+        if (page === 'stock') App.renderStockPage();
+        if (page === 'closing') App.renderClosingPage();
+        if (page === 'owner') App.renderOwnerPage();
+
+        // Tampilkan/sembunyikan offline banner
+        U.$('offline-banner').classList.toggle('hidden', !State.isOffline || page === 'login' || page === 'owner');
       },
 
-      logout() { State.role = null; State.pin = ''; State.cart = []; this.nav('login'); Utils.toast('Berhasil logout', 'info'); },
+      logout() {
+        // Logout hanya menghapus session, TIDAK menghapus data shift
+        // Supaya saat login lagi, data shift masih ada
+        State.pin = '';
+        localStorage.removeItem('smp_role');
+        localStorage.removeItem('smp_session_active');
+        localStorage.removeItem('smp_last_page');
 
-      // --- LOGIN LOGIC ---
-      pinInput(num) { if(State.pin.length < 4) { State.pin += num; this.updatePinDots(); } },
-      pinClear() { State.pin = State.pin.slice(0, -1); this.updatePinDots(); },
-      updatePinDots() { for(let i=1; i<=4; i++) { Utils.$('dot-'+i).className = 'w-3 h-3 rounded-full transition-colors ' + (i <= State.pin.length ? 'bg-accent' : 'bg-muted'); } },
-      login() {
-        if(State.pin === CONFIG.PIN_KASIR) { State.role = 'cashier'; Utils.$('cashier-date').textContent = Utils.date(); this.nav('cashier'); Utils.toast('Login Kasir Berhasil', 'success'); } 
-        else if(State.pin === CONFIG.PIN_OWNER) { State.role = 'owner'; this.nav('owner'); Utils.toast('Login Owner Berhasil', 'success'); } 
-        else { Utils.toast('PIN Salah', 'error'); }
-        State.pin = ''; this.updatePinDots();
+        // Tampilkan indikator shift aktif di login jika ada data
+        const hasShiftData = JSON.parse(localStorage.getItem('smp_today_stock') || '[]').length > 0;
+        if (hasShiftData && !U.isClosedToday()) {
+          U.$('login-shift-info').classList.remove('hidden');
+        } else {
+          U.$('login-shift-info').classList.add('hidden');
+        }
+
+        this.nav('login');
+        U.toast('Berhasil logout. Data shift tersimpan.', 'info');
       },
 
-      // --- KASIR LOGIC ---
-      codeInput(num) {
-        if(State.code.length < 2) {
-          State.code += num; Utils.$('display-kode').textContent = State.code.padStart(2, '0');
-          if(State.code.length === 2) this.previewProduct();
+      // --- LOGIN ---
+      pinInput(n) {
+        if (State.pin.length < 4) { State.pin += n; Sound.click(); this.updatePinDots(); }
+      },
+      pinClear() {
+        if (State.pin.length > 0) { State.pin = State.pin.slice(0, -1); Sound.remove(); this.updatePinDots(); }
+      },
+      updatePinDots() {
+        for (let i = 1; i <= 4; i++) {
+          const dot = U.$('dot-' + i);
+          const box = dot.parentElement;
+          if (i <= State.pin.length) {
+            dot.className = 'w-3.5 h-3.5 rounded-full transition-all duration-200 bg-brand shadow-md shadow-brand/50 scale-110';
+            box.classList.add('border-brand/40');
+          } else {
+            dot.className = 'w-3.5 h-3.5 rounded-full transition-all duration-200 bg-muted';
+            box.classList.remove('border-brand/40');
+          }
         }
       },
-      codeClear() { State.code = ''; Utils.$('display-kode').textContent = '--'; Utils.$('product-preview').classList.add('hidden'); },
+      async login() {
+        if (State.pin.length < 4) { U.toast('Masukkan 4 digit PIN', 'error'); Sound.error(); return; }
+        U.loading(true, 'Verifikasi PIN...');
+        try {
+          const res = await fetch(CONFIG.API_URL, { method: 'POST', body: JSON.stringify({ action: 'login', pin: State.pin }) });
+          const data = await res.json();
+          if (data.status === 'success') {
+            State.role = data.message;
+            localStorage.setItem('smp_role', State.role);
+            // Aktifkan session shift
+            localStorage.setItem('smp_session_active', '1');
+
+            // Jika belum ada data stok lokal dan API punya, muat dari API
+            if (State.todayStock.length === 0 && data.todayStock && data.todayStock.length > 0) {
+              State.todayStock = data.todayStock;
+              localStorage.setItem('smp_today_stock', JSON.stringify(State.todayStock));
+            }
+
+            Sound.success();
+            if (State.role === 'cashier') {
+              U.$('cashier-date').textContent = U.dateFull();
+              localStorage.setItem('smp_last_page', 'cashier');
+              this.nav('cashier');
+              U.toast('Login Kasir Berhasil', 'success');
+            } else if (State.role === 'owner') {
+              this.nav('owner');
+              U.toast('Login Owner Berhasil', 'success');
+            }
+            U.$('login-shift-info').classList.add('hidden');
+          } else {
+            Sound.error();
+            U.toast(data.message, 'error');
+          }
+        } catch(e) {
+          Sound.error();
+          U.toast('Gagal verifikasi PIN, cek internet!', 'error');
+        }
+        U.loading(false);
+        State.pin = '';
+        this.updatePinDots();
+      },
+
+      // --- INPUT KODE PRODUK ---
+      codeInput(n) {
+        if (State.code.length < 2) {
+          State.code += n;
+          Sound.click();
+          U.$('display-kode').textContent = State.code.padStart(2, '0');
+          if (State.code.length === 2) this.previewProduct();
+        }
+      },
+      codeClear() {
+        if (State.code.length > 0) {
+          State.code = '';
+          Sound.remove();
+          U.$('display-kode').textContent = '--';
+          U.$('product-preview').classList.add('hidden');
+        }
+      },
+
       previewProduct() {
         const p = State.products.find(x => x.kode === State.code);
-        if(p) { Utils.$('preview-nama').textContent = p.nama; Utils.$('preview-penitip').textContent = p.penitip; Utils.$('product-preview').classList.remove('hidden'); } 
-        else { Utils.$('product-preview').classList.add('hidden'); Utils.toast('Kode tidak ditemukan', 'error'); }
-      },
-      addToCart() {
-        if(State.code.length !== 2) return;
-        const p = State.products.find(x => x.kode === State.code);
-        if(p) {
-          const exist = State.cart.find(x => x.kode === p.kode);
-          if(exist) exist.qty++; else State.cart.push({ ...p, qty: 1, harga: CONFIG.HARGA_JUAL, total: CONFIG.HARGA_JUAL });
-          this.renderCart(); Utils.toast(p.nama + ' ditambahkan', 'success'); this.codeClear();
+        if (!p) {
+          U.$('product-preview').classList.add('hidden');
+          Sound.error();
+          U.toast('Kode ' + State.code.padStart(2, '0') + ' tidak ditemukan', 'error');
+          return;
         }
+        const harga = p.harga || CONFIG.HARGA_JUAL;
+        const stok = U.getStok(p.kode);
+        const inCart = State.cart.find(x => x.kode === p.kode)?.qty || 0;
+        const sisa = stok - inCart;
+
+        U.$('preview-nama').textContent = p.nama;
+        U.$('preview-penitip').textContent = p.penitip;
+        U.$('preview-harga').textContent = U.fmtRp(harga);
+        U.$('preview-stok').textContent = 'Stok tersedia: ' + sisa + ' pcs';
+        U.$('preview-stok').className = 'text-xs mt-1 ' + U.stockClass(sisa);
+        U.$('product-preview').classList.remove('hidden');
       },
+
+      addToCart() {
+        if (State.code.length !== 2) return;
+        const p = State.products.find(x => x.kode === State.code);
+        if (!p) return;
+        const harga = p.harga || CONFIG.HARGA_JUAL;
+        const stok = U.getStok(p.kode);
+        const exist = State.cart.find(x => x.kode === p.kode);
+        const curQty = exist ? exist.qty : 0;
+
+        if (curQty >= stok) {
+          Sound.error();
+          U.toast('Stok habis! Sisa ' + stok + ' pcs', 'error');
+          return;
+        }
+
+        if (exist) { exist.qty++; exist.total = exist.qty * exist.harga; }
+        else State.cart.push({ kode: p.kode, nama: p.nama, penitip: p.penitip, qty: 1, harga: harga, total: harga });
+
+        Sound.click();
+        U.saveShift();
+        this.renderCart();
+        U.toast(p.nama + ' ditambahkan', 'success');
+        this.codeClear();
+      },
+
       addQuick(kode) {
         const p = State.products.find(x => x.kode === kode);
-        if(p) {
-          const exist = State.cart.find(x => x.kode === p.kode);
-          if(exist) exist.qty++; else State.cart.push({ ...p, qty: 1, harga: CONFIG.HARGA_JUAL, total: CONFIG.HARGA_JUAL });
-          this.renderCart(); Utils.toast(p.nama + ' ditambahkan', 'success');
+        if (!p) return;
+        const harga = p.harga || CONFIG.HARGA_JUAL;
+        const stok = U.getStok(p.kode);
+        const exist = State.cart.find(x => x.kode === p.kode);
+        const curQty = exist ? exist.qty : 0;
+
+        if (curQty >= stok) {
+          Sound.error();
+          U.toast(p.nama + ' stok habis!', 'error');
+          return;
         }
+
+        if (exist) { exist.qty++; exist.total = exist.qty * exist.harga; }
+        else State.cart.push({ kode: p.kode, nama: p.nama, penitip: p.penitip, qty: 1, harga: harga, total: harga });
+
+        Sound.click();
+        U.saveShift();
+        this.renderCart();
+        U.toast(p.nama + ' ditambahkan', 'success');
       },
-      clearCart() { State.cart = []; this.renderCart(); },
+
+      undoLastCart() {
+        if (State.cart.length === 0) return;
+        const last = State.cart[State.cart.length - 1];
+        if (last.qty > 1) { last.qty--; last.total = last.qty * last.harga; }
+        else State.cart.pop();
+        Sound.remove();
+        U.saveShift();
+        this.renderCart();
+        U.toast('Membatalkan item terakhir', 'info');
+      },
+
+      clearCart() {
+        if (State.cart.length === 0) return;
+        State.cart = [];
+        Sound.remove();
+        U.saveShift();
+        this.renderCart();
+        U.toast('Keranjang dikosongkan', 'info');
+      },
+
+      cartQty(kode, delta) {
+        const item = State.cart.find(x => x.kode === kode);
+        if (!item) return;
+        if (delta > 0) {
+          const stok = U.getStok(kode);
+          if (item.qty >= stok) {
+            Sound.error();
+            U.toast('Stok mentok! Sisa ' + stok + ' pcs', 'error');
+            return;
+          }
+          Sound.click();
+        } else {
+          Sound.remove();
+        }
+        item.qty += delta;
+        item.total = item.qty * item.harga;
+        if (item.qty <= 0) State.cart = State.cart.filter(x => x.kode !== kode);
+        U.saveShift();
+        this.renderCart();
+      },
+
       renderCart() {
-        const el = Utils.$('cart-list');
+        localStorage.setItem('smp_cart', JSON.stringify(State.cart));
+        this.renderQuickBtns();
+
+        const el = U.$('cart-list');
         const totalQty = State.cart.reduce((s, i) => s + i.qty, 0);
         const totalHarga = State.cart.reduce((s, i) => { i.total = i.qty * i.harga; return s + i.total; }, 0);
-        Utils.$('cart-count').textContent = totalQty + ' item';
-        Utils.$('cart-total').textContent = 'Rp ' + Utils.formatNum(totalHarga);
-        Utils.$('btn-pay').disabled = State.cart.length === 0;
 
-        if(State.cart.length === 0) { el.innerHTML = '<div class="text-center py-10 text-muted opacity-50"><p>Keranjang kosong</p></div>'; } 
-        else {
+        U.$('cart-count').textContent = totalQty + ' item';
+        U.$('cart-total').textContent = U.fmtRp(totalHarga);
+        U.$('btn-pay').disabled = State.cart.length === 0;
+        U.$('btn-clear').classList.toggle('hidden', State.cart.length === 0);
+        U.$('btn-undo').classList.toggle('hidden', State.cart.length === 0);
+
+        if (State.cart.length === 0) {
+          el.innerHTML = `
+            <div class="text-center py-12 text-muted/40">
+              <svg class="w-12 h-12 mx-auto mb-2 opacity-30" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 100 4 2 2 0 000-4z"/></svg>
+              <p class="text-sm">Keranjang kosong</p>
+              <p class="text-xs mt-1">Input kode produk atau tap tombol cepat</p>
+            </div>`;
+        } else {
           el.innerHTML = State.cart.map(i => `
-            <div class="flex items-center justify-between bg-bg p-3 rounded-xl">
-              <div><p class="font-medium">${i.nama}</p><p class="text-xs text-muted">${i.penitip}</p></div>
-              <div class="flex items-center gap-3">
-                <button onclick="App.cartQty('${i.kode}', -1)" class="w-8 h-8 rounded bg-card border border-border text-sm font-bold">-</button>
-                <span class="font-bold font-mono">${i.qty}</span>
-                <button onclick="App.cartQty('${i.kode}', 1)" class="w-8 h-8 rounded bg-card border border-border text-sm font-bold">+</button>
+            <div class="cart-item flex items-center justify-between bg-bg p-3 rounded-xl border border-border group">
+              <div class="flex-1 min-w-0 mr-3">
+                <p class="font-medium text-fg text-sm truncate">${i.nama}</p>
+                <p class="text-[10px] text-muted">${i.penitip} &middot; ${U.fmtRp(i.harga)}</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="App.cartQty('${i.kode}',-1)" class="w-7 h-7 rounded-lg bg-card border border-border text-xs font-bold hover:bg-border transition-colors flex items-center justify-center">-</button>
+                <span class="font-bold font-mono text-brandLight text-sm w-6 text-center">${i.qty}</span>
+                <button onclick="App.cartQty('${i.kode}',1)" class="w-7 h-7 rounded-lg bg-card border border-border text-xs font-bold hover:bg-border transition-colors flex items-center justify-center">+</button>
+                <span class="text-xs font-mono text-fg w-20 text-right ml-2">${U.fmtRp(i.total)}</span>
               </div>
             </div>`).join('');
         }
       },
-      cartQty(kode, delta) {
-        const i = State.cart.find(x => x.kode === kode);
-        if(i) { i.qty += delta; if(i.qty <= 0) State.cart = State.cart.filter(x => x.kode !== kode); this.renderCart(); }
-      },
+
       renderQuickBtns() {
-        Utils.$('quick-btns').innerHTML = State.products.map(p => `
-          <button onclick="App.addQuick('${p.kode}')" class="p-3 rounded-xl bg-card border border-border hover:border-accent/50 text-center transition-colors btn-press">
-            <span class="font-mono text-xs text-accent block">${p.kode}</span><span class="text-xs font-medium truncate block mt-1">${p.nama}</span>
-          </button>`).join('');
+        U.$('quick-btns').innerHTML = State.products.map(p => {
+          const stok = U.getStok(p.kode);
+          const inCart = State.cart.find(x => x.kode === p.kode)?.qty || 0;
+          const sisa = stok - inCart;
+          const cls = U.stockClass(sisa);
+          const disabled = sisa <= 0 ? 'opacity-40 pointer-events-none' : '';
+          return `
+            <button onclick="App.addQuick('${p.kode}')" class="p-2.5 rounded-xl bg-card border border-border hover:border-brand/40 text-center transition-all btn-press relative ${disabled}">
+              <div class="absolute top-0.5 right-1.5 text-[9px] font-bold ${cls}">${sisa}</div>
+              <span class="font-mono text-[10px] text-brandLight block">${p.kode}</span>
+              <span class="text-[11px] font-medium truncate block mt-0.5 text-fg leading-tight">${p.nama}</span>
+            </button>`;
+        }).join('');
       },
 
-      // --- API INTEGRASI: SIMPAN TRANSAKSI ---
-      async processTransaction() {
-        Utils.loading(true);
+      // --- PEMBAYARAN ---
+      openPayModal() {
+        if (State.cart.length === 0) return;
+        const total = State.cart.reduce((s, i) => s + i.total, 0);
+        U.$('pay-summary').innerHTML = State.cart.map(i => `
+          <div class="flex justify-between text-sm">
+            <span class="text-muted">${i.nama} <span class="text-brandLight font-mono">x${i.qty}</span></span>
+            <span class="font-mono text-fg">${U.fmtRp(i.total)}</span>
+          </div>`).join('');
+        U.$('pay-total').textContent = U.fmtRp(total);
+        U.$('modal-pay').classList.add('show');
+        Sound.click();
+      },
+      closePayModal() { U.$('modal-pay').classList.remove('show'); },
+
+      async confirmPay() {
+        this.closePayModal();
+        U.loading(true, 'Mencatat transaksi...');
+
+        // Simpan snapshot cart sebelum dikosongkan
+        const cartSnapshot = JSON.parse(JSON.stringify(State.cart));
+        const totalAmount = cartSnapshot.reduce((s, i) => s + i.total, 0);
+        const totalQty = cartSnapshot.reduce((s, i) => s + i.qty, 0);
+
         try {
-          await fetch(CONFIG.API_URL, { method: "POST", body: JSON.stringify({ action: "checkout", cart: State.cart }) });
-          Utils.toast('Transaksi sukses!', 'success');
-          this.clearCart();
-        } catch(e) { Utils.toast('Gagal mencatat transaksi', 'error'); }
-        Utils.loading(false);
+          // Kirim ke API
+          await fetch(CONFIG.API_URL, {
+            method: 'POST',
+            body: JSON.stringify({ action: 'checkout', cart: cartSnapshot })
+          });
+        } catch(e) {
+          // API gagal — tetap lanjutkan, data sudah tersimpan lokal
+          State.isOffline = true;
+          U.toast('Offline — transaksi disimpan lokal', 'warn');
+        }
+
+        // Catat barang terjual ke localStorage (sumber kebenaran stok)
+        let mem = JSON.parse(localStorage.getItem('smp_terjual') || '{}');
+        cartSnapshot.forEach(i => {
+          mem[i.kode] = (mem[i.kode] || 0) + i.qty;
+        });
+        localStorage.setItem('smp_terjual', JSON.stringify(mem));
+
+        // Simpan ke riwayat transaksi
+        const history = JSON.parse(localStorage.getItem('smp_history') || '[]');
+        const txn = {
+          id: Date.now(),
+          time: U.timeNow(),
+          items: cartSnapshot,
+          total: totalAmount,
+          totalQty: totalQty
+        };
+        history.push(txn);
+        localStorage.setItem('smp_history', JSON.stringify(history));
+
+        // Siapkan struk
+        State.lastReceipt = txn;
+
+        // Kosongkan keranjang
+        State.cart = [];
+        U.saveShift();
+
+        Sound.pay();
+        this.renderCart();
+        this.updateHeaderStats();
+        U.loading(false);
+        this.showReceipt();
+        U.toast('Transaksi berhasil!', 'success');
       },
 
-      // --- STOK LOGIC ---
+      // --- STRUK ---
+      showReceipt() {
+        const r = State.lastReceipt;
+        if (!r) return;
+        const itemsHtml = r.items.map(i =>
+          `<div style="display:flex;justify-content:space-between;"><span>${i.nama} x${i.qty}</span><span>${U.fmtRp(i.total)}</span></div>`
+        ).join('');
+
+        U.$('receipt-content').innerHTML = `
+          <div style="text-align:center;margin-bottom:12px;">
+            <div style="font-size:20px;font-weight:800;color:#e60000;font-family:'Space Grotesk',sans-serif;">SMP</div>
+            <div style="font-size:9px;color:#666;">Sarapan Murah Pagi</div>
+          </div>
+          <div class="struk-line"></div>
+          <div style="display:flex;justify-content:space-between;font-size:10px;color:#888;">
+            <span>${U.dateShort()}</span><span>${r.time}</span>
+          </div>
+          <div style="font-size:10px;color:#888;margin-bottom:4px;">No: ${r.id.toString().slice(-6)}</div>
+          <div class="struk-line"></div>
+          <div style="margin:8px 0;font-size:11px;line-height:1.8;">
+            ${itemsHtml}
+          </div>
+          <div class="struk-line"></div>
+          <div style="display:flex;justify-content:space-between;font-size:14px;font-weight:800;margin:8px 0;">
+            <span>TOTAL</span><span>${U.fmtRp(r.total)}</span>
+          </div>
+          <div class="struk-line"></div>
+          <div style="text-align:center;margin-top:8px;font-size:9px;color:#888;">
+            Terima kasih atas kunjungan Anda!<br>Sarapan Murah Pagi
+          </div>`;
+
+        U.$('modal-receipt').classList.add('show');
+      },
+      closeReceipt() { U.$('modal-receipt').classList.remove('show'); },
+      printReceipt() {
+        const content = U.$('receipt-content').innerHTML;
+        const zone = U.$('print-zone');
+        zone.innerHTML = `<div style="max-width:300px;margin:0 auto;font-family:monospace;font-size:12px;color:#000;padding:10px;">${content}</div>`;
+        zone.classList.remove('hidden');
+        setTimeout(() => { window.print(); setTimeout(() => zone.classList.add('hidden'), 500); }, 100);
+      },
+
+      // --- RIWAYAT TRANSAKSI ---
+      toggleHistory() {
+        State.historyOpen = !State.historyOpen;
+        U.$('history-panel').classList.toggle('hidden', !State.historyOpen);
+        if (State.historyOpen) this.renderHistory();
+      },
+      renderHistory() {
+        const history = JSON.parse(localStorage.getItem('smp_history') || '[]');
+        const el = U.$('history-list');
+        if (history.length === 0) {
+          el.innerHTML = '<p class="text-center text-muted/40 text-sm py-6">Belum ada transaksi hari ini</p>';
+          return;
+        }
+        el.innerHTML = history.slice().reverse().map(h => `
+          <div class="history-item flex items-center justify-between px-3 py-2.5 rounded-lg cursor-default">
+            <div>
+              <span class="text-xs text-muted font-mono">${h.time}</span>
+              <span class="text-xs text-fg ml-2">${h.totalQty} item</span>
+              <div class="text-[10px] text-muted/60 truncate max-w-[200px]">${h.items.map(i => i.nama + ' x' + i.qty).join(', ')}</div>
+            </div>
+            <span class="text-sm font-bold font-mono text-brandLight">${U.fmtRp(h.total)}</span>
+          </div>`).join('');
+      },
+      updateHeaderStats() {
+        const history = JSON.parse(localStorage.getItem('smp_history') || '[]');
+        U.$('h-txn-count').textContent = history.length;
+        U.$('h-txn-total').textContent = U.fmtRp(history.reduce((s, h) => s + h.total, 0));
+      },
+
+      // --- STOK ---
       renderStockPage() {
-        Utils.$('stock-select').innerHTML = State.products.map(p => `<option value="${p.kode}">${p.kode} - ${p.nama} (${p.penitip})</option>`).join('');
-        const list = Utils.$('stock-list');
-        if(State.todayStock.length === 0) list.innerHTML = '<p class="text-center text-muted py-4">Belum ada stok hari ini</p>';
-        else {
+        U.$('stock-select').innerHTML = '<option value="">-- Pilih Produk --</option>' +
+          State.products.map(p => `<option value="${p.kode}">${p.kode} - ${p.nama} (${p.penitip})</option>`).join('');
+
+        const list = U.$('stock-list');
+        if (State.todayStock.length === 0) {
+          list.innerHTML = '<p class="text-center text-muted/40 text-sm py-6">Belum ada stok diinput hari ini</p>';
+        } else {
           list.innerHTML = State.todayStock.map(s => {
             const p = State.products.find(x => x.kode === s.kode);
-            return `<div class="flex justify-between items-center bg-bg p-3 rounded-lg"><span>${p?.nama || s.kode}</span><span class="font-bold text-accent">${s.masuk} Pcs</span></div>`;
+            const terjual = U.getTerjual(s.kode);
+            const sisa = s.masuk - terjual;
+            return `
+              <div class="flex justify-between items-center bg-bg p-3 rounded-xl border border-border">
+                <div>
+                  <span class="font-medium text-sm">${p?.nama || s.kode}</span>
+                  <span class="text-xs text-muted ml-2">${p?.penitip || ''}</span>
+                  <div class="text-[10px] text-muted mt-0.5">Terjual: ${terjual} &middot; Sisa: <span class="${U.stockClass(sisa)}">${sisa}</span></div>
+                </div>
+                <span class="font-bold text-sm text-green-400">+${s.masuk} Pcs</span>
+              </div>`;
           }).join('');
         }
       },
-      
-      // --- API INTEGRASI: SIMPAN STOK ---
+
       async saveStock() {
-        const kode = Utils.$('stock-select').value;
-        const qty = parseInt(Utils.$('stock-qty').value);
-        if(!kode || !qty) return;
-        Utils.loading(true);
+        const kode = U.$('stock-select').value;
+        const qty = parseInt(U.$('stock-qty').value);
+        if (!kode) { U.toast('Pilih produk dulu', 'error'); Sound.error(); return; }
+        if (!qty || qty < 1) { U.toast('Jumlah tidak valid', 'error'); Sound.error(); return; }
+
+        U.loading(true, 'Menyimpan stok...');
+
+        // Update state lokal TERLEBIH DAHULU (sumber kebenaran)
+        const existing = State.todayStock.find(s => s.kode === kode);
+        if (existing) existing.masuk += qty;
+        else State.todayStock.push({ kode, masuk: qty });
+        localStorage.setItem('smp_today_stock', JSON.stringify(State.todayStock));
+
+        // Coba kirim ke API
         try {
-          await fetch(CONFIG.API_URL, { method: "POST", body: JSON.stringify({ action: "saveStock", data: {kode: kode, qty: qty} }) });
-          State.todayStock.push({ kode: kode, masuk: qty });
-          Utils.toast('Stok berhasil disimpan', 'success');
-          this.renderStockPage();
-        } catch(e) { Utils.toast('Gagal simpan stok', 'error'); }
-        Utils.loading(false);
+          await fetch(CONFIG.API_URL, {
+            method: 'POST',
+            body: JSON.stringify({ action: 'saveStock', data: { kode, qty } })
+          });
+          Sound.success();
+          U.toast('Stok ' + qty + ' pcs berhasil disimpan', 'success');
+        } catch(e) {
+          State.isOffline = true;
+          Sound.success();
+          U.toast('Stok disimpan lokal (offline). Sinkron saat online.', 'warn');
+        }
+
+        U.$('stock-qty').value = 1;
+        U.loading(false);
+        this.renderStockPage();
+        this.renderQuickBtns();
       },
 
-      // --- CLOSING LOGIC ---
+      // --- CLOSING ---
       renderClosingPage() {
-        const el = Utils.$('closing-form');
-        if(State.todayStock.length === 0) {
-          el.innerHTML = '<p class="text-center text-muted py-8">Tidak ada data stok hari ini</p>'; Utils.$('btn-closing').disabled = true; return;
+        const el = U.$('closing-form');
+
+        if (State.todayStock.length === 0) {
+          el.innerHTML = '<p class="text-center text-muted/40 py-8">Tidak ada data stok hari ini. Input stok terlebih dahulu di menu Stok.</p>';
+          U.$('btn-closing').disabled = true;
+          U.$('closing-summary').classList.add('hidden');
+          U.$('closing-penitip').classList.add('hidden');
+          return;
         }
-        Utils.$('btn-closing').disabled = false;
+
+        U.$('btn-closing').disabled = false;
+
+        // Restore input sisa fisik dari localStorage (jika pernah di-edit sebelum refresh)
+        const savedInputs = JSON.parse(localStorage.getItem('smp_closing_inputs') || '{}');
+
         el.innerHTML = State.todayStock.map(s => {
           const p = State.products.find(x => x.kode === s.kode);
+          const laku = U.getTerjual(s.kode);
+          const defaultSisa = s.masuk - laku;
+          const savedVal = savedInputs[s.kode] !== undefined ? savedInputs[s.kode] : defaultSisa;
+
           return `
-          <div class="bg-bg rounded-xl p-4 border border-border">
-            <div class="flex justify-between mb-2"><span class="font-bold">${p?.nama || s.kode}</span><span class="text-xs bg-accent/20 text-accent px-2 py-1 rounded">Stok: ${s.masuk}</span></div>
-            <div class="flex items-center gap-4">
-              <div class="flex-1"><label class="text-xs text-muted">Sisa</label>
-                <input type="number" id="sisa-${s.kode}" min="0" max="${s.masuk}" value="0" onchange="App.calcClosing()" class="w-full mt-1 px-3 py-2 rounded-lg bg-card border border-border text-center font-bold font-mono">
+            <div class="bg-bg rounded-xl p-4 border border-border">
+              <div class="flex justify-between mb-2">
+                <span class="font-bold text-sm">${p?.nama || s.kode}</span>
+                <span class="text-[10px] bg-brand/15 text-brandLight px-2 py-0.5 rounded-md font-mono">Masuk: ${s.masuk}</span>
               </div>
-              <div class="text-right"><label class="text-xs text-muted">Terjual</label><p id="laku-${s.kode}" class="text-xl font-bold text-green-500 mt-1">${s.masuk}</p></div>
-            </div>
-          </div>`;
+              <div class="flex items-center gap-4">
+                <div class="flex-1">
+                  <label class="text-[10px] text-muted block mb-1">Sisa Fisik (cek barang nyata)</label>
+                  <input type="number" id="sisa-${s.kode}" min="0" max="${s.masuk}" value="${savedVal}" onchange="App.calcClosing()" oninput="App.calcClosing()" class="w-full px-3 py-2 rounded-lg bg-card border border-border text-center font-bold font-mono focus:outline-none focus:border-brand/50">
+                </div>
+                <div class="text-right">
+                  <label class="text-[10px] text-muted block mb-1">Terjual (otomatis)</label>
+                  <p id="laku-${s.kode}" class="text-xl font-bold text-green-400">-</p>
+                </div>
+              </div>
+            </div>`;
         }).join('');
+
         this.calcClosing();
       },
+
       calcClosing() {
-        let totalTerjual = 0; let totalSisa = 0;
+        let totalTerjual = 0, totalSisa = 0;
+        const penitipMap = {};
+        const closingInputs = {};
+
         State.todayStock.forEach(s => {
-          const sisa = parseInt(Utils.$('sisa-'+s.kode)?.value || 0);
-          const laku = s.masuk - sisa; totalTerjual += laku; totalSisa += sisa;
-          if(Utils.$('laku-'+s.kode)) Utils.$('laku-'+s.kode).textContent = laku;
+          const p = State.products.find(x => x.kode === s.kode);
+          if (!p) return;
+          const sisa = parseInt(U.$('sisa-' + s.kode)?.value) || 0;
+          const laku = Math.max(0, s.masuk - sisa);
+          totalTerjual += laku;
+          totalSisa += sisa;
+
+          if (U.$('laku-' + s.kode)) U.$('laku-' + s.kode).textContent = laku;
+
+          // Simpan input untuk persistensi
+          closingInputs[s.kode] = sisa;
+
+          // Breakdown per penitip
+          if (!penitipMap[p.penitip]) penitipMap[p.penitip] = { terjual: 0, sisa: 0, uang: 0 };
+          penitipMap[p.penitip].terjual += laku;
+          penitipMap[p.penitip].sisa += sisa;
+          penitipMap[p.penitip].uang += sisa * (p.harga || CONFIG.HPP);
         });
-        Utils.$('sum-terjual').textContent = totalTerjual + ' Pcs';
-        Utils.$('sum-sisa').textContent = totalSisa + ' Pcs';
-        Utils.$('sum-laba').textContent = 'Rp ' + Utils.formatNum(totalTerjual * CONFIG.LABA);
-        Utils.$('closing-summary').classList.remove('hidden');
+
+        // Simpan input closing ke localStorage (persist saat refresh)
+        localStorage.setItem('smp_closing_inputs', JSON.stringify(closingInputs));
+
+        U.$('sum-terjual').textContent = totalTerjual + ' Pcs';
+        U.$('sum-sisa').textContent = totalSisa + ' Pcs';
+        U.$('sum-laba').textContent = U.fmtRp(totalTerjual * CONFIG.LABA);
+        U.$('sum-penitip').textContent = U.fmtRp(totalSisa * CONFIG.HPP);
+        U.$('closing-summary').classList.remove('hidden');
+
+        const penEl = U.$('penitip-breakdown');
+        const keys = Object.keys(penitipMap);
+        if (keys.length > 0) {
+          U.$('closing-penitip').classList.remove('hidden');
+          penEl.innerHTML = keys.map(name => {
+            const d = penitipMap[name];
+            return `
+              <div class="bg-bg rounded-xl p-3.5 border border-border">
+                <div class="flex justify-between items-center mb-2">
+                  <span class="font-semibold text-sm">${name}</span>
+                  <span class="text-sm font-bold text-blue-400">${U.fmtRp(d.uang)}</span>
+                </div>
+                <div class="flex gap-4 text-xs text-muted">
+                  <span>Terjual: <strong class="text-green-400">${d.terjual}</strong></span>
+                  <span>Sisa: <strong class="text-yellow-400">${d.sisa}</strong></span>
+                </div>
+                <p class="text-[10px] text-muted/60 mt-1">Uang sisa harus diserahkan ke penitip</p>
+              </div>`;
+          }).join('');
+        } else {
+          U.$('closing-penitip').classList.add('hidden');
+        }
       },
 
-      // --- API INTEGRASI: CLOSING SHIFT & TELEGRAM ---
-      async submitClosing() {
-        Utils.loading(true);
+      submitClosing() {
+        if (State.todayStock.length === 0) return;
+
+        // Validasi: cek apakah ada input sisa yang belum diisi
+        let allFilled = true;
+        State.todayStock.forEach(s => {
+          const val = U.$('sisa-' + s.kode)?.value;
+          if (val === '' || val === undefined || val === null) allFilled = false;
+        });
+        if (!allFilled) {
+          U.toast('Isi semua sisa fisik terlebih dahulu', 'error');
+          Sound.error();
+          return;
+        }
+
+        // Tampilkan modal konfirmasi closing
         const closingData = State.todayStock.map(s => {
           const p = State.products.find(x => x.kode === s.kode);
-          const sisa = parseInt(Utils.$('sisa-'+s.kode).value);
-          return { kode: s.kode, nama: p.nama, penitip: p.penitip, masuk: s.masuk, sisa: sisa, laku: s.masuk - sisa };
+          const sisa = parseInt(U.$('sisa-' + s.kode)?.value) || 0;
+          const laku = Math.max(0, s.masuk - sisa);
+          return { kode: s.kode, nama: p?.nama || s.kode, penitip: p?.penitip || '-', masuk: s.masuk, sisa, laku };
         });
-        
-        try {
-          await fetch(CONFIG.API_URL, { method: "POST", body: JSON.stringify({ action: "closing", data: closingData }) });
-          Utils.toast('Closing berhasil! Laporan dikirim ke Telegram.', 'success');
-          State.todayStock = []; // Kosongkan stok hari ini setelah closing
-          this.nav('cashier');
-        } catch(e) { Utils.toast('Gagal melakukan closing', 'error'); }
-        Utils.loading(false);
+
+        const totalTerjual = closingData.reduce((s, d) => s + d.laku, 0);
+        const totalSisa = closingData.reduce((s, d) => s + d.sisa, 0);
+
+        U.$('closing-confirm-body').innerHTML = `
+          <div class="bg-bg rounded-xl p-4 border border-border space-y-2 text-sm">
+            ${closingData.map(d => `
+              <div class="flex justify-between">
+                <span class="text-muted">${d.nama}</span>
+                <span>Masuk: ${d.masuk} &middot; Laku: <strong class="text-green-400">${d.laku}</strong> &middot; Sisa: <strong class="text-yellow-400">${d.sisa}</strong></span>
+              </div>
+            `).join('')}
+          </div>
+          <div class="text-center space-y-1">
+            <p class="text-muted text-xs">Total Terjual: <strong class="text-green-400">${totalTerjual} pcs</strong> &middot; Total Sisa: <strong class="text-yellow-400">${totalSisa} pcs</strong></p>
+            <p class="text-red-400 text-xs font-semibold">Setelah closing, shift akan direset dan halaman kembali ke login.</p>
+          </div>`;
+
+        U.$('modal-closing-confirm').classList.add('show');
+        Sound.click();
       },
 
-      // --- OWNER LOGIC ---
+      closeClosingConfirm() {
+        U.$('modal-closing-confirm').classList.remove('show');
+      },
+
+      async doClosing() {
+        this.closeClosingConfirm();
+        U.loading(true, 'Menyimpan closing...');
+
+        const closingData = State.todayStock.map(s => {
+          const p = State.products.find(x => x.kode === s.kode);
+          const sisa = parseInt(U.$('sisa-' + s.kode)?.value) || 0;
+          return {
+            kode: s.kode,
+            nama: p?.nama || s.kode,
+            penitip: p?.penitip || '-',
+            masuk: s.masuk,
+            sisa: sisa,
+            laku: Math.max(0, s.masuk - sisa)
+          };
+        });
+
+        try {
+          await fetch(CONFIG.API_URL, {
+            method: 'POST',
+            body: JSON.stringify({ action: 'closing', data: closingData })
+          });
+        } catch(e) {
+          U.loading(false);
+          Sound.error();
+          U.toast('Gagal closing! Pastikan koneksi internet tersedia.', 'error');
+          return;
+        }
+
+        // === BERSIHKAN SEMUA DATA SHIFT ===
+        State.todayStock = [];
+        State.cart = [];
+        State.historyOpen = false;
+
+        localStorage.removeItem('smp_session_active');
+        localStorage.removeItem('smp_today_stock');
+        localStorage.removeItem('smp_terjual');
+        localStorage.removeItem('smp_history');
+        localStorage.removeItem('smp_cart');
+        localStorage.removeItem('smp_closing_inputs');
+        localStorage.removeItem('smp_last_page');
+        localStorage.removeItem('smp_role');
+
+        // Tandai hari ini sudah di-close
+        localStorage.setItem('smp_closed_date', U.dateShort());
+
+        Sound.success();
+        U.loading(false);
+        U.toast('Closing berhasil! Shift selesai.', 'success');
+
+        // Kembali ke login — shift sudah selesai
+        App.nav('login');
+      },
+
+      // --- OWNER ---
       ownerTab(tab) {
-        document.querySelectorAll('.owner-tab').forEach(b => { b.classList.remove('bg-accent', 'text-white'); b.classList.add('bg-card', 'text-muted'); });
-        Utils.$('otab-'+tab).classList.remove('bg-card', 'text-muted'); Utils.$('otab-'+tab).classList.add('bg-accent', 'text-white');
-        document.querySelectorAll('.owner-content').forEach(c => c.classList.add('hidden')); Utils.$('owner-'+tab).classList.remove('hidden');
+        document.querySelectorAll('.owner-tab').forEach(b => {
+          b.classList.remove('bg-brand', 'text-white');
+          b.classList.add('text-muted');
+        });
+        const active = U.$('otab-' + tab);
+        active.classList.add('bg-brand', 'text-white');
+        active.classList.remove('text-muted');
+        document.querySelectorAll('.owner-content').forEach(c => c.classList.add('hidden'));
+        U.$('owner-' + tab).classList.remove('hidden');
       },
+
       renderOwnerPage() {
-        const total = State.reports.reduce((s, r) => s + r.terjual, 0);
-        const laba = State.reports.reduce((s, r) => s + r.laba, 0);
-        Utils.$('r-total').textContent = total + ' Pcs'; Utils.$('r-laba').textContent = 'Rp ' + Utils.formatNum(laba); Utils.$('r-penitip').textContent = 'Rp ' + Utils.formatNum(total * CONFIG.HPP);
-        
-        Utils.$('report-table').innerHTML = State.reports.map(r => `
-          <tr class="border-b border-border/30">
-            <td class="py-3">${r.tgl}</td><td>${r.penitip}</td><td class="text-right font-mono">${r.terjual}</td><td class="text-right font-mono text-accent">Rp ${Utils.formatNum(r.laba)}</td>
-          </tr>`).join('');
+        let totalPcs = 0, totalLaba = 0, totalPenitip = 0, totalOmzet = 0;
+        State.reports.forEach(r => {
+          totalPcs += r.terjual || 0;
+          totalLaba += r.laba || 0;
+          const hpp = r.hpp || CONFIG.HPP;
+          totalPenitip += (r.sisa || 0) * hpp;
+          totalOmzet += (r.terjual || 0) * (r.harga || CONFIG.HARGA_JUAL);
+        });
+        U.$('r-total').textContent = totalPcs + ' Pcs';
+        U.$('r-laba').textContent = U.fmtRp(totalLaba);
+        U.$('r-penitip').textContent = U.fmtRp(totalPenitip);
+        U.$('r-omzet').textContent = U.fmtRp(totalOmzet);
 
-        Utils.$('prod-list').innerHTML = State.products.map(p => `
-          <div class="flex items-center justify-between bg-bg p-3 rounded-xl">
-            <div class="flex items-center gap-3"><span class="font-mono bg-accent/20 text-accent px-2 py-1 rounded text-sm">${p.kode}</span>
-            <div><p class="font-medium">${p.nama}</p><p class="text-xs text-muted">${p.penitip}</p></div></div>
-            <button onclick="App.delProd('${p.kode}')" class="text-red-500 text-xs hover:underline">Hapus</button>
-          </div>`).join('');
+        const tbody = U.$('report-table');
+        const empty = U.$('report-empty');
+        if (State.reports.length === 0) {
+          tbody.innerHTML = '';
+          empty.classList.remove('hidden');
+        } else {
+          empty.classList.add('hidden');
+          tbody.innerHTML = State.reports.map(r => {
+            const hpp = r.hpp || CONFIG.HPP;
+            const harga = r.harga || CONFIG.HARGA_JUAL;
+            const uangPenitip = (r.sisa || 0) * hpp;
+            return `
+              <tr class="border-b border-border/30 text-sm">
+                <td class="py-3 pr-4 text-muted">${r.tgl || '-'}</td>
+                <td class="py-3 pr-4">${r.penitip || '-'}</td>
+                <td class="py-3 pr-4 text-right font-mono">${r.terjual || 0}</td>
+                <td class="py-3 pr-4 text-right font-mono text-brandLight">${U.fmtRp(r.laba || 0)}</td>
+                <td class="py-3 text-right font-mono text-blue-400">${U.fmtRp(uangPenitip)}</td>
+              </tr>`;
+          }).join('');
+        }
+
+        const search = (U.$('search-prod')?.value || '').toLowerCase();
+        const filtered = State.products.filter(p =>
+          p.nama.toLowerCase().includes(search) || p.penitip.toLowerCase().includes(search) || p.kode.includes(search)
+        );
+        U.$('prod-list').innerHTML = filtered.length === 0
+          ? '<p class="text-center text-muted/40 py-6 text-sm">Tidak ada produk ditemukan</p>'
+          : filtered.map(p => `
+            <div class="flex items-center justify-between bg-bg p-3 rounded-xl border border-border">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="font-mono bg-brand/15 text-brandLight px-2 py-0.5 rounded-md text-xs flex-shrink-0">${p.kode}</span>
+                <div class="min-w-0">
+                  <p class="font-medium text-sm truncate">${p.nama}</p>
+                  <p class="text-[10px] text-muted">${p.penitip}${p.harga ? ' &middot; ' + U.fmtRp(p.harga) : ''}</p>
+                </div>
+              </div>
+              <button onclick="App.delProd('${p.kode}')" class="text-red-400 text-xs hover:underline flex-shrink-0 ml-2">Hapus</button>
+            </div>`).join('');
       },
 
-      // --- API INTEGRASI: TAMBAH & HAPUS PRODUK ---
       async addProduct() {
-        const name = Utils.$('new-prod-name').value; const penitip = Utils.$('new-prod-penitip').value;
-        if(!name || !penitip) return Utils.toast('Isi semua field', 'error');
-        const newKode = (State.products.length + 1).toString().padStart(2, '0');
-        Utils.loading(true);
+        const name = U.$('new-prod-name').value.trim();
+        const penitip = U.$('new-prod-penitip').value.trim();
+        const harga = parseInt(U.$('new-prod-harga').value) || CONFIG.HARGA_JUAL;
+        if (!name || !penitip) { U.toast('Isi nama produk dan penitip', 'error'); Sound.error(); return; }
+
+        // Cari kode kosong
+        let finalKode = null;
+        for (let i = 1; i <= 99; i++) {
+          const k = i.toString().padStart(2, '0');
+          if (!State.products.find(p => p.kode === k)) { finalKode = k; break; }
+        }
+        if (!finalKode) { U.toast('Kode produk sudah penuh (99)', 'error'); return; }
+
+        U.loading(true, 'Menambah produk...');
         try {
-          await fetch(CONFIG.API_URL, { method: "POST", body: JSON.stringify({ action: "addProduct", data: {kode: newKode, nama: name, penitip: penitip} }) });
-          State.products.push({ kode: newKode, nama: name, penitip: penitip });
-          Utils.$('new-prod-name').value = ''; Utils.$('new-prod-penitip').value = '';
-          Utils.toast('Produk ditambahkan', 'success'); this.renderOwnerPage();
-        } catch(e) { Utils.toast('Gagal menambah produk', 'error'); }
-        Utils.loading(false);
+          await fetch(CONFIG.API_URL, {
+            method: 'POST',
+            body: JSON.stringify({ action: 'addProduct', data: { kode: finalKode, nama: name, penitip, harga } })
+          });
+          State.products.push({ kode: finalKode, nama: name, penitip, harga });
+          localStorage.setItem('smp_products_cache', JSON.stringify(State.products));
+          U.$('new-prod-name').value = '';
+          U.$('new-prod-penitip').value = '';
+          U.$('new-prod-harga').value = CONFIG.HARGA_JUAL;
+          Sound.success();
+          U.toast('Produk ' + name + ' ditambahkan', 'success');
+          this.renderOwnerPage();
+        } catch(e) { Sound.error(); U.toast('Gagal menambah produk', 'error'); }
+        U.loading(false);
       },
+
       async delProd(kode) {
-        if(!confirm("Yakin hapus produk ini?")) return;
-        Utils.loading(true);
+        const p = State.products.find(x => x.kode === kode);
+        if (!confirm('Hapus produk "' + (p?.nama || kode) + '"?')) return;
+        U.loading(true, 'Menghapus produk...');
         try {
-          await fetch(CONFIG.API_URL, { method: "POST", body: JSON.stringify({ action: "deleteProduct", kode: kode }) });
-          State.products = State.products.filter(p => p.kode !== kode);
-          Utils.toast('Produk dihapus', 'success'); this.renderOwnerPage();
-        } catch(e) { Utils.toast('Gagal menghapus produk', 'error'); }
-        Utils.loading(false);
+          await fetch(CONFIG.API_URL, { method: 'POST', body: JSON.stringify({ action: 'deleteProduct', kode }) });
+          State.products = State.products.filter(x => x.kode !== kode);
+          localStorage.setItem('smp_products_cache', JSON.stringify(State.products));
+          Sound.success();
+          U.toast('Produk dihapus', 'success');
+          this.renderOwnerPage();
+        } catch(e) { Sound.error(); U.toast('Gagal menghapus produk', 'error'); }
+        U.loading(false);
       }
     };
 
+    // --- NAVIGASI AWAL ---
     App.nav('login');
 
+    // --- KEYBOARD SHORTCUTS ---
     document.addEventListener('keydown', (e) => {
-      const page = document.querySelector('.page.active')?.id;
-      if(page === 'page-login') {
-        if(e.key >= '0' && e.key <= '9') App.pinInput(e.key);
-        else if(e.key === 'Backspace') App.pinClear();
-        else if(e.key === 'Enter') App.login();
-      } else if(page === 'page-cashier') {
-        if(e.key >= '0' && e.key <= '9') App.codeInput(e.key);
-        else if(e.key === 'Backspace') App.codeClear();
-        else if(e.key === 'Enter') App.addToCart();
+      const tag = document.activeElement?.tagName;
+      if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+
+      const activePage = document.querySelector('.page.active')?.id;
+
+      if (activePage === 'page-login') {
+        if (e.key >= '0' && e.key <= '9') App.pinInput(e.key);
+        else if (e.key === 'Backspace') { e.preventDefault(); App.pinClear(); }
+        else if (e.key === 'Enter') App.login();
+      } else if (activePage === 'page-cashier') {
+        if (e.key >= '0' && e.key <= '9') App.codeInput(e.key);
+        else if (e.key === 'Backspace') { e.preventDefault(); App.codeClear(); }
+        else if (e.key === 'Enter') App.addToCart();
+        else if (e.key === 'Escape') { App.codeClear(); App.closePayModal(); App.closeReceipt(); App.closeClosingConfirm(); }
+      } else if (activePage === 'page-stock') {
+        if (e.key === 'Escape') App.nav('cashier');
+      } else if (activePage === 'page-closing') {
+        if (e.key === 'Escape') { App.closeClosingConfirm(); App.nav('cashier'); }
+      } else if (activePage === 'page-owner') {
+        if (e.key === 'Escape') App.logout();
       }
     });
+
+    // Tutup modal dengan klik overlay
+    U.$('modal-pay').addEventListener('click', (e) => { if (e.target === e.currentTarget) App.closePayModal(); });
+    U.$('modal-receipt').addEventListener('click', (e) => { if (e.target === e.currentTarget) App.closeReceipt(); });
+    U.$('modal-closing-confirm').addEventListener('click', (e) => { if (e.target === e.currentTarget) App.closeClosingConfirm(); });
   </script>
 </body>
 </html>
